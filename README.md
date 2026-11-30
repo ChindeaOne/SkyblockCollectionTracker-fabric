@@ -75,8 +75,17 @@
 <summary><strong>Farming Weight</strong></summary>
 
 - Provides commands like `/sct fw find` and `/sct fw lb` to access farming weight data from Elite API.
-- Displays farming weight rank in chat for the top 1000 players, with customizable rank colors.
-- Detailed farming weight profiler with `/sct fw profile`.
+- Displays farming weight rank in chat and name tag for the top 1000 players, with customizable rank colors.
+- Detailed farming weight profile with `/sct fw profile`.
+
+</details>
+
+<details>
+<summary><strong>Rift Weight</strong></summary>
+
+- Provides commands like `/sct rw find` and `/sct rw lb` to access riftweight data from MelonKindDe's database.
+- Displays riftweight rank in chat for and name tag the top 1000 players, with customizable rank colors.
+- Detailed riftweight profile with `/sct rw profile`.
 
 </details>
 
