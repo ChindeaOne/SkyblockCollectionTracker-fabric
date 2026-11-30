@@ -14,6 +14,7 @@ import io.github.chindeaone.collectiontracker.utils.render.screen.leaderboard.Le
 import io.github.chindeaone.collectiontracker.utils.render.screen.milestone.MilestoneScreen
 import io.github.chindeaone.collectiontracker.utils.render.screen.weight.ColeweightOverviewScreen
 import io.github.chindeaone.collectiontracker.utils.render.screen.weight.FarmingweightOverviewScreen
+import io.github.chindeaone.collectiontracker.utils.render.screen.weight.RiftweightOverviewScreen
 import io.github.chindeaone.collectiontracker.utils.render.screen.weight.WeightBreakdownScreen
 import io.github.notenoughupdates.moulconfig.gui.GuiContext
 import io.github.notenoughupdates.moulconfig.gui.GuiElementComponent
@@ -48,6 +49,10 @@ object GuiManager {
 
     fun openFarmingweightScreen(playerName: String) {
         openScreen { oldScreen -> FarmingweightOverviewScreen(oldScreen, playerName) }
+    }
+
+    fun openRiftweightScreen(playerName: String) {
+        openScreen { oldScreen -> RiftweightOverviewScreen(oldScreen, playerName) }
     }
 
     fun openWeightBreakdownScreen(

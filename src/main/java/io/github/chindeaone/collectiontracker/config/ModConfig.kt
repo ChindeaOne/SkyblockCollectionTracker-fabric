@@ -53,6 +53,12 @@ class ModConfig : Config() {
     val farming: Farming = Farming()
 
     @Expose
+    @Category(name = "Rift", desc = "Rift config")
+    @SerializedName("rift")
+    @Accordion
+    val rift: Rift = Rift()
+
+    @Expose
     @Category(name = "Misc", desc = "Misc config")
     @SerializedName("misc")
     @Accordion

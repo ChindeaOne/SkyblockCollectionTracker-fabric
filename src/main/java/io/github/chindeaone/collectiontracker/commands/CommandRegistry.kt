@@ -15,6 +15,7 @@ import io.github.chindeaone.collectiontracker.gui.GuiManager
 import io.github.chindeaone.collectiontracker.gui.OverlayManager
 import io.github.chindeaone.collectiontracker.gui.overlays.clearNotifiedMilestone
 import io.github.chindeaone.collectiontracker.gui.overlays.clearNotifiedSkillMilestone
+import io.github.chindeaone.collectiontracker.riftweight.RiftweightUtils
 import io.github.chindeaone.collectiontracker.tracker.coleweight.ColeweightTrackingHandler
 import io.github.chindeaone.collectiontracker.tracker.commissions.CommissionsTracker
 import io.github.chindeaone.collectiontracker.tracker.collection.TrackingHandler
@@ -529,6 +530,113 @@ object CommandRegistry {
                         .executes {
                             val name = StringArgumentType.getString(it, "player name").trim()
                             FarmingweightUtils.removePlayerCustomColor(name)
+                            1
+                        }
+                    )
+                )
+            )
+        )
+
+        // sct rw -> shows player's riftweight
+        .then(ClientCommands.literal("rw")
+            // sct rw -> shows player's rift weight
+            .executes {
+                RiftweightUtils.getRiftweight(sendInChat = true)
+                1
+            }
+            // sct rw find <player> -> shows specified player (or local player) 's riftweight
+            .then(ClientCommands.literal("find")
+                .executes {
+                    RiftweightUtils.getRiftweight(sendInChat = true)
+                    1
+                }
+                .then(ClientCommands.argument("player", StringArgumentType.string())
+                    .suggests(PLAYER_SUGGESTIONS)
+                    .executes {
+                        val playerName = StringArgumentType.getString(it, "player").trim()
+                        RiftweightUtils.getRiftweight(playerName, sendInChat = true)
+                        1
+                    }
+                )
+            )
+            // sct rw profile <player> -> shows specified player (or local player) 's riftweight profile
+            .then(ClientCommands.literal("profile")
+                .executes {
+                    RiftweightUtils.showRiftweightProfile()
+                    1
+                }
+                .then(ClientCommands.argument("player", StringArgumentType.string())
+                    .suggests(PLAYER_SUGGESTIONS)
+                    .executes {
+                        val playerName = StringArgumentType.getString(it, "player").trim()
+                        RiftweightUtils.showRiftweightProfile(playerName)
+                        1
+                    }
+                )
+            )
+            // sct rw lb <length>
+            .then(ClientCommands.literal("lb")
+                .executes {
+                    ChatUtils.sendMessage("Usage: /sct rw lb <length>.",true)
+                    1
+                }
+                .then(ClientCommands.argument("position", IntegerArgumentType.integer())
+                    .executes {
+                        val position = IntegerArgumentType.getInteger(it, "position")
+                        RiftweightUtils.getRiftweightLeaderboard(position)
+                        1
+                    }
+                )
+            )
+            // sct rw color set <ign> <color>
+            .then(ClientCommands.literal("color")
+                .executes {
+                    ChatUtils.sendMessage("Usage: /sct rw color set <player name> <hex color>.",true)
+                    1
+                }
+                .then(ClientCommands.literal("set")
+                    .then(ClientCommands.argument("target", StringArgumentType.string())
+                        .suggests { context, builder ->
+                            val remaining = builder.remaining.lowercase()
+                            if ("global".startsWith(remaining)) builder.suggest("global")
+                            for (playerName in context.getSource().onlinePlayerNames) {
+                                if (playerName.lowercase().startsWith(remaining)) builder.suggest(playerName)
+                            }
+                            builder.buildFuture()
+                        }
+                        .then(ClientCommands.argument("hex color", StringArgumentType.greedyString())
+                            .executes {
+                                val target = StringArgumentType.getString(it, "target").trim()
+                                val color = StringArgumentType.getString(it, "hex color").trim()
+                                val formattedHex = if (color.startsWith("#")) color else "#$color"
+
+                                if (!formattedHex.matches("^#?[0-9a-fA-F]{6}$".toRegex())) {
+                                    ChatUtils.sendMessage("§cInvalid color format.")
+                                    return@executes 1
+                                }
+
+                                if (target.equals("global", ignoreCase = true)) {
+                                    RiftweightUtils.setGlobalColor(formattedHex)
+                                    ChatUtils.sendMessage("§aGlobal riftweight color set to $formattedHex")
+                                } else {
+                                    RiftweightUtils.setPlayerCustomColor(target, formattedHex)
+                                    ChatUtils.sendMessage("§aRiftweight color for $target set to $formattedHex")
+                                }
+                                1
+                            }
+                        )
+                    )
+                )
+                .then(ClientCommands.literal("remove")
+                    .executes {
+                        ChatUtils.sendMessage("Usage: /sct rw color remove <player name>.",true)
+                        1
+                    }
+                    .then(ClientCommands.argument("player name", StringArgumentType.string())
+                        .suggests(PLAYER_SUGGESTIONS)
+                        .executes {
+                            val name = StringArgumentType.getString(it, "player name").trim()
+                            RiftweightUtils.removePlayerCustomColor(name)
                             1
                         }
                     )

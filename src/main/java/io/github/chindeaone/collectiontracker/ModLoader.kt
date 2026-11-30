@@ -86,7 +86,9 @@ object ModLoader: ModInitializer {
             if (actionBar) return@register message
 
             ChatListener.farmingweightHandle(
-                ChatListener.coleweightHandle(message)
+                ChatListener.coleweightHandle(
+                    ChatListener.riftweightHandle(message)
+                )
             )
         }
 

@@ -13,6 +13,7 @@ import io.github.chindeaone.collectiontracker.config.categories.Internal
 import io.github.chindeaone.collectiontracker.config.categories.farmingweight.FarmingweightConfig
 import io.github.chindeaone.collectiontracker.config.categories.Mining
 import io.github.chindeaone.collectiontracker.config.categories.Misc
+import io.github.chindeaone.collectiontracker.config.categories.Rift
 import io.github.chindeaone.collectiontracker.config.categories.Tracking
 import io.github.chindeaone.collectiontracker.config.categories.coleweight.ColeweightConfig
 import io.github.chindeaone.collectiontracker.config.categories.coleweight.ColeweightColorConfig
@@ -47,6 +48,8 @@ import io.github.chindeaone.collectiontracker.config.categories.overlay.MiningSt
 import io.github.chindeaone.collectiontracker.config.categories.overlay.MultiCollectionConfig
 import io.github.chindeaone.collectiontracker.config.categories.overlay.SkillConfig
 import io.github.chindeaone.collectiontracker.config.categories.party.PartyNotifierConfig
+import io.github.chindeaone.collectiontracker.config.categories.riftweight.RiftweightColorConfig
+import io.github.chindeaone.collectiontracker.config.categories.riftweight.RiftweightConfig
 import io.github.chindeaone.collectiontracker.config.core.Position
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
 import io.github.chindeaone.collectiontracker.utils.parser.ConsumableParser.Consumables
@@ -217,6 +220,16 @@ val farmingweightColorConfig: FarmingweightColorConfig get() = farmingweightConf
 val customFWColor: ChromaColour get() = farmingweightColorConfig.customColor
 val enableCustomFWColor: Boolean get() = farmingweightColorConfig.enableCustomColor
 
+// Riftweight Config Accessor
+val riftConfig: Rift get() = modConfig.rift
+val riftweightConfig: RiftweightConfig get() = riftConfig.riftweightConfig
+val riftweightRankingInChat: Boolean get() = riftweightConfig.riftweightRankingInChat
+val riftweightRankInNameTag: Boolean get() = riftweightConfig.riftweightRankInNameTag
+val onlyInTheRift: Boolean get() = riftweightConfig.onlyInTheRift
+val riftweightColorConfig: RiftweightColorConfig get() = riftweightConfig.riftweightColorConfig
+val customRWColor: ChromaColour get() = riftweightColorConfig.customColor
+val enableCustomRWColor: Boolean get() = riftweightColorConfig.enableCustomColor
+
 // Collection Tracking Config Accessors
 val trackingConfig: Tracking get() = modConfig.tracking
 val apiTracking: Boolean get() = trackingConfig.apiTracking
@@ -295,6 +308,9 @@ object ConfigAccess {
 
     @JvmStatic
     fun isFarmingweightRankInNameTag(): Boolean = farmingweightRankInNameTag
+
+    @JvmStatic
+    fun isRiftweightRankInNameTag(): Boolean = riftweightRankInNameTag
 
     fun getConsumableDuration(buff: Consumables): Long {
         return when (buff) {
@@ -691,6 +707,18 @@ object ConfigHelper {
 
     fun removeFarmingweightColor(player: String) {
         farmingweightColorConfig.customColors.remove(player)
+    }
+
+    fun setRiftweightCustomColor(player: String, color: String) {
+        riftweightColorConfig.customColors[player] = color
+    }
+
+    fun getRiftweightColor(player: String): String? {
+        return riftweightColorConfig.customColors[player]
+    }
+
+    fun removeRiftweightCustomColor(player: String) {
+        riftweightColorConfig.customColors.remove(player)
     }
 
     fun setMineshaftSpawnRoutesEnabled(enabled: Boolean) {

@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import io.github.chindeaone.collectiontracker.coleweight.ColeweightUtils;
 import io.github.chindeaone.collectiontracker.config.ConfigAccess;
 import io.github.chindeaone.collectiontracker.farmingweight.FarmingweightUtils;
+import io.github.chindeaone.collectiontracker.riftweight.RiftweightUtils;
 import io.github.chindeaone.collectiontracker.utils.HypixelUtils;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,13 @@ public class EntityRendererMixin {
 
         if (ConfigAccess.isFarmingweightRankInNameTag()) {
             Component rankComponent = FarmingweightUtils.getRankComponent(playerName);
+            if (rankComponent != null) {
+                result.append(" ").append(rankComponent);
+            }
+        }
+
+        if (ConfigAccess.isRiftweightRankInNameTag()) {
+            Component rankComponent = RiftweightUtils.getRankComponent(playerName);
             if (rankComponent != null) {
                 result.append(" ").append(rankComponent);
             }

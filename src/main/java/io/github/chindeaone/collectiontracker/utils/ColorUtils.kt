@@ -5,9 +5,12 @@ import io.github.chindeaone.collectiontracker.coleweight.ColeweightManager
 import io.github.chindeaone.collectiontracker.config.ConfigHelper
 import io.github.chindeaone.collectiontracker.config.customCWColor
 import io.github.chindeaone.collectiontracker.config.customFWColor
+import io.github.chindeaone.collectiontracker.config.customRWColor
 import io.github.chindeaone.collectiontracker.config.enableCustomCWColor
 import io.github.chindeaone.collectiontracker.config.enableCustomFWColor
+import io.github.chindeaone.collectiontracker.config.enableCustomRWColor
 import io.github.chindeaone.collectiontracker.farmingweight.FarmingweightManager
+import io.github.chindeaone.collectiontracker.riftweight.RiftweightManager
 import io.github.chindeaone.collectiontracker.utils.render.ChromaText
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import net.minecraft.ChatFormatting
@@ -18,6 +21,9 @@ fun Int.toCWRankComponent(isMe: Boolean, playerName: String): Component =
 
 fun Int.toFWRankComponent(isMe: Boolean, playerName: String): Component =
     ColorUtils.customFWColorComponent(this, isMe, playerName)
+
+fun Int.toRWRankComponent(isMe: Boolean, playerName: String): Component =
+    ColorUtils.customRWColorComponent(this, isMe, playerName)
 
 fun Int.toChromaColor(alpha: Int = 255, chromaSpeedMillis: Int = 0): ChromaColour =
     ChromaColour.fromRGB(this.red(), this.green(), this.blue(), chromaSpeedMillis, alpha)
@@ -73,9 +79,11 @@ enum class ScreenColors(val color: Int) {
     
     COLEWEIGHT_WIDGET_BG(0xFF2E6F7E.toInt()),
     FARMINGWEIGHT_WIDGET_BG(0xFF3B6E38.toInt()),
+    RIFTWEIGHT_WIDGET_BG(0xFF781FE0.toInt()),
 
     COLEWEIGHT_TEXT(0xFF508FBA.toInt()),
     FARMINGWEIGHT_TEXT(0xFF659446.toInt()),
+    RIFTWEIGHT_TEXT(0xFF925AD6.toInt()),
 
     WIDGET_TITLE_TEXT(0xFFE8F1F5.toInt()),
     WIDGET_VALUE_TEXT(0xFFFFD166.toInt()),
@@ -88,6 +96,7 @@ object ColorUtils {
     
     const val COLEWEIGHT: Int = 0xFF7FB4DB.toInt()
     const val FARMINGWEIGHT: Int = 0xFF58CF30.toInt()
+    const val RIFTWEIGHT: Int = 0xFF9F61E8.toInt()
 
     const val GRADIENT_START_COLOR: Int = 0xFFFFD447.toInt()
     const val GRADIENT_END_COLOR: Int = 0xFFFF9F2E.toInt()
@@ -144,10 +153,17 @@ object ColorUtils {
         return Component.literal(text).withStyle(ChromaText.style(color))
     }
 
+    fun customRWColorComponent(rank: Int, isMe: Boolean, playerName: String): Component {
+        val color = getRWRankColor(rank, isMe, playerName)
+        val text = "[ф $rank]"
+
+        return Component.literal(text).withStyle(ChromaText.style(color))
+    }
+
     fun getCWRankColor(rank: Int, isMe: Boolean, playerName: String): ChromaColour {
         if (isMe && enableCustomCWColor) return customCWColor
 
-        if (!playerName.isEmpty()) {
+        if (playerName.isNotEmpty()) {
             val hexString = ConfigHelper.getColeweightColor(playerName)
             if (hexString != null) {
                 return parseHexColor(hexString).toChromaColor()
@@ -172,11 +188,9 @@ object ColorUtils {
     }
 
     fun getFWRankColor(rank: Int, isMe: Boolean, playerName: String): ChromaColour {
-        if (isMe && enableCustomFWColor) {
-            return customFWColor
-        }
+        if (isMe && enableCustomFWColor) return customFWColor
 
-        if (!playerName.isEmpty()) {
+        if (playerName.isNotEmpty()) {
             val hexString = ConfigHelper.getFarmingweightColor(playerName)
             if (hexString != null) {
                 return parseHexColor(hexString).toChromaColor()
@@ -196,6 +210,33 @@ object ColorUtils {
             in 101..250 -> 0xDAA520
             in 251..500 -> 0xF4A460
             in 501..1000 -> 0x6B8E23
+            else -> Colors.WHITE.color
+        }.toChromaColor()
+    }
+
+    fun getRWRankColor(rank: Int, isMe: Boolean, playerName: String): ChromaColour {
+        if (isMe && enableCustomRWColor) return customRWColor
+
+        if (playerName.isNotEmpty()) {
+            val hexString = ConfigHelper.getRiftweightColor(playerName)
+            if (hexString != null) {
+                return parseHexColor(hexString).toChromaColor()
+            }
+
+            RiftweightManager.storage.topColors[playerName.lowercase()]?.let {
+                return parseHexColor(it).toChromaColor()
+            }
+        }
+
+        return when (rank) {
+            1 -> 0xFFD700
+            2 -> 0xFF8FCF
+            3 -> 0xC77DFF
+            in 4..25 -> 0x9D4EDD
+            in 26..100 -> 0x7B2CBF
+            in 101..250 -> 0x5A189A
+            in 251..500 -> 0x2667FF
+            in 501..1000 -> 0x0077B6
             else -> Colors.WHITE.color
         }.toChromaColor()
     }

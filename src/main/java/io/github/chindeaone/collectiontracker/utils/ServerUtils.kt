@@ -7,6 +7,7 @@ import io.github.chindeaone.collectiontracker.api.collectionapi.FetchGemstoneLis
 import io.github.chindeaone.collectiontracker.api.colors.FetchColors
 import io.github.chindeaone.collectiontracker.api.eliteapi.EliteApiFetcher
 import io.github.chindeaone.collectiontracker.api.npcpriceapi.FetchNpcPrices
+import io.github.chindeaone.collectiontracker.api.riftweight.RiftweightFetcher
 import io.github.chindeaone.collectiontracker.api.serverapi.FetchVersions
 import io.github.chindeaone.collectiontracker.api.tokenapi.TokenManager
 import io.github.chindeaone.collectiontracker.config.hasHotxData
@@ -96,6 +97,8 @@ object ServerUtils {
                 ColeweightFetcher.hasColeweightLb &&
                 EliteApiFetcher.hasFarmingweightTopColors &&
                 EliteApiFetcher.hasFarmingweightLb &&
+                RiftweightFetcher.hasRiftweightLb &&
+                RiftweightFetcher.hasRiftweightTopColors &&
                 FetchVersions.hasVersions &&
                 hasHotxData
     }

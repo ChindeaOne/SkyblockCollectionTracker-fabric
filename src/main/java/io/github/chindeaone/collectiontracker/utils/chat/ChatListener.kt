@@ -8,11 +8,15 @@ import io.github.chindeaone.collectiontracker.config.apiTracking
 import io.github.chindeaone.collectiontracker.config.attributeLevel
 import io.github.chindeaone.collectiontracker.config.coleweightRankingInChat
 import io.github.chindeaone.collectiontracker.config.farmingweightRankingInChat
+import io.github.chindeaone.collectiontracker.config.onlyInTheRift
 import io.github.chindeaone.collectiontracker.config.onlyOnFarmingIslands
 import io.github.chindeaone.collectiontracker.config.onlyOnMiningIslands
+import io.github.chindeaone.collectiontracker.config.riftweightRankingInChat
 import io.github.chindeaone.collectiontracker.config.serverLagProtection
 import io.github.chindeaone.collectiontracker.farmingweight.FarmingweightManager
 import io.github.chindeaone.collectiontracker.farmingweight.FarmingweightUtils
+import io.github.chindeaone.collectiontracker.riftweight.RiftweightManager
+import io.github.chindeaone.collectiontracker.riftweight.RiftweightUtils
 import io.github.chindeaone.collectiontracker.tracker.collection.TrackingHandler
 import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiTrackingHandler
 import io.github.chindeaone.collectiontracker.tracker.sacks.SacksTrackingManager
@@ -180,6 +184,22 @@ object ChatListener {
 
         val playerName = tokens.firstOrNull { FarmingweightManager.storage.leaderboardRanks.containsKey(it.lowercase()) } ?: return message
         val rankSuffix = FarmingweightUtils.getRankComponent(playerName) ?: return message
+
+        return insertRankSuffix(message, rankSuffix)
+    }
+
+    fun riftweightHandle(message: Component): Component {
+        if (!riftweightRankingInChat) return message
+        if (onlyInTheRift && !IslandTracker.isInRift) return message
+
+        val text = message.string.removeColor()
+        if (text.startsWith("[SCT]")) return message
+
+        val left = text.substringBefore(":").trim()
+        val tokens = left.split(" ")
+
+        val playerName = tokens.firstOrNull { RiftweightManager.storage.leaderboardRanks.containsKey(it.lowercase()) } ?: return message
+        val rankSuffix = RiftweightUtils.getRankComponent(playerName) ?: return message
 
         return insertRankSuffix(message, rankSuffix)
     }

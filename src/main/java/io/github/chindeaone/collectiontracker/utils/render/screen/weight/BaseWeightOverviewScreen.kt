@@ -24,7 +24,12 @@ abstract class BaseWeightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, 
     protected abstract fun isProfileInit(): Boolean
     protected abstract fun getCategories(): Pair<List<WeightCategory>, List<WeightCategory>>
 
-    override val contentHeight: Int = 28
+    override val contentHeight: Int
+        get() {
+            val (left, right) = getCategories()
+            val rows = maxOf(left.size, right.size)
+            return rows * (widgetHeight + verticalGap)
+        }
 
     protected val columnWidth: Int
         get() = panelWidth / 2

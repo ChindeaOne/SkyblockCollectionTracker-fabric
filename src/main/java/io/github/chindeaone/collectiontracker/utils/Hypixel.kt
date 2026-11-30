@@ -11,6 +11,7 @@ import io.github.chindeaone.collectiontracker.api.colors.FetchColors
 import io.github.chindeaone.collectiontracker.api.eliteapi.EliteApiFetcher
 import io.github.chindeaone.collectiontracker.api.hypixelapi.HypixelHotxFetcher
 import io.github.chindeaone.collectiontracker.api.npcpriceapi.FetchNpcPrices
+import io.github.chindeaone.collectiontracker.api.riftweight.RiftweightFetcher
 import io.github.chindeaone.collectiontracker.api.serverapi.FetchVersions
 import io.github.chindeaone.collectiontracker.api.serverapi.FetchRepoData
 import io.github.chindeaone.collectiontracker.api.tokenapi.TokenManager
@@ -174,6 +175,8 @@ object Hypixel {
         if (!ColeweightFetcher.hasColeweightTopColors) ColeweightFetcher.fetchColeweightTopColors()
         if (!EliteApiFetcher.hasFarmingweightLb) EliteApiFetcher.fetchFarmingweightLbTop()
         if (!EliteApiFetcher.hasFarmingweightTopColors) EliteApiFetcher.fetchFarmingweightTopColors()
+        if (!RiftweightFetcher.hasRiftweightLb) RiftweightFetcher.fetchRiftweightLbTop()
+        if (!RiftweightFetcher.hasRiftweightTopColors) RiftweightFetcher.fetchRiftweightTopColors()
         if (!FetchVersions.hasVersions) FetchVersions.fetchVersions()
 
         // one-time fetch
