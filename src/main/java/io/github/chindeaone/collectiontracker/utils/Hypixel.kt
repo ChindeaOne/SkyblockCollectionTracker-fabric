@@ -72,11 +72,7 @@ object Hypixel {
             checkMinecraftServer()
         }
 
-        val isNowInSkyblock = ScoreboardUtils.checkScoreboard()
-        if (isNowInSkyblock == null) {
-            if (skyblock) onSkyblockLeave()
-            return
-        }
+        val isNowInSkyblock = ScoreboardUtils.checkScoreboard() ?: return
 
         val wasInSkyblock = skyblock
 
