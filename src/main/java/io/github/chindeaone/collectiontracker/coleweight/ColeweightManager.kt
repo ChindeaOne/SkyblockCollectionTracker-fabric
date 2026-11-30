@@ -16,9 +16,9 @@ object ColeweightManager {
         val root = JsonParser.parseString(data).asJsonObject
 
         storage = storage.copy(
-            coleweight = if (root.has("coleweight")) root.get("coleweight").asFloat else 0f,
-            rank = if (root.has("rank")) root.get("rank").asInt else 0,
-            percentage = if (root.has("percentile")) root.get("percentile").asFloat else 0f,
+            coleweight =  root.get("coleweight")?.asFloat ?: 0f,
+            rank =  root.get("rank")?.asInt ?: 0,
+            percentage = root.get("percentile")?.asFloat ?: 0f,
             experience = parseMap("experience", root),
             powder = parseMap("powder", root),
             collection = parseMap("collection", root),
@@ -30,11 +30,7 @@ object ColeweightManager {
 
     fun updateColeweightLb(data: String, isTop: Boolean) {
         val rootElem = JsonParser.parseString(data)
-        val entries = when {
-            rootElem.isJsonObject -> rootElem.asJsonObject.getAsJsonArray("entries") ?: JsonArray()
-            rootElem.isJsonArray -> rootElem.asJsonArray
-            else -> JsonArray()
-        }
+        val entries = rootElem.asJsonObject.getAsJsonArray("entries") ?: JsonArray()
 
         val list = entries.map { el ->
             val obj = el.asJsonObject

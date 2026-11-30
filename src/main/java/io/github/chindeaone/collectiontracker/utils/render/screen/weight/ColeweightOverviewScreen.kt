@@ -9,8 +9,7 @@ import net.minecraft.network.chat.Component
 
 class ColeweightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, playerName: String): BaseWeightOverviewScreen(oldScreen, playerName) {
 
-    private val storage
-        get() = ColeweightManager.storage
+    private val storage get() = ColeweightManager.storage
 
     override val weightName: String = "Coleweight"
     override val totalWeight: Float get() = storage.coleweight

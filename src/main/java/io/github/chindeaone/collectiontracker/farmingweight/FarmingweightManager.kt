@@ -38,11 +38,7 @@ object FarmingweightManager {
 
     fun updateFarmingweightLb(data: String, isTop: Boolean) {
         val rootElem = JsonParser.parseString(data)
-        val entries = when {
-            rootElem.isJsonObject -> rootElem.asJsonObject.getAsJsonArray("entries") ?: JsonArray()
-            rootElem.isJsonArray -> rootElem.asJsonArray
-            else -> JsonArray()
-        }
+        val entries = rootElem.asJsonObject.getAsJsonArray("entries") ?: JsonArray()
 
         val list = entries.mapNotNull { el ->
             if (!el.isJsonObject) return@mapNotNull null

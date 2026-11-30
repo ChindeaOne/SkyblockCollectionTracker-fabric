@@ -59,8 +59,8 @@ object FarmingweightUtils {
     }
 
     fun getFarmingweightLeaderboard(position: Int) {
-        if (position > 100_000) {
-            ChatUtils.sendMessage("§cRequested leaderboard length exceeds the maximum limit of 100000.")
+        if (position > 1_000) {
+            ChatUtils.sendMessage("§cRequested leaderboard length exceeds the maximum limit of 1000.")
             return
         }
 
@@ -121,7 +121,7 @@ object FarmingweightUtils {
             return
         }
         ConfigHelper.setFarmingweightCustomColor(playerName, hexColor)
-        val color: Component = ColorUtils.coloredText(hexColor)
+        val color = ColorUtils.coloredText(hexColor)
         ChatUtils.sendComponent(Component.empty().append("§aCustom color for ").append(playerName).append("§a set to ").append(color).append("§a."))
     }
 

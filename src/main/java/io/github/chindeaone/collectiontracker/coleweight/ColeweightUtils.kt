@@ -110,9 +110,7 @@ object ColeweightUtils {
         )
     }
 
-    fun getRankComponent(rank: Int, isMe: Boolean, playerName: String): Component {
-        return rank.toCWRankComponent(isMe, playerName)
-    }
+    fun getRankComponent(rank: Int, isMe: Boolean, playerName: String): Component = rank.toCWRankComponent(isMe, playerName)
 
     fun setPlayerCustomColor(playerName: String, hexColor: String) {
         if (playerName.equals(PlayerData.playerName, ignoreCase = true)) {
@@ -120,7 +118,7 @@ object ColeweightUtils {
             return
         }
         ConfigHelper.setColeweightCustomColor(playerName, hexColor)
-        val color: Component = ColorUtils.coloredText(hexColor)
+        val color = ColorUtils.coloredText(hexColor)
         ChatUtils.sendComponent(Component.empty().append("§aCustom color for ").append(playerName).append("§a set to ").append(color).append("§a."))
     }
 

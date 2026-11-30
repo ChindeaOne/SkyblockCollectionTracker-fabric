@@ -9,8 +9,7 @@ import net.minecraft.network.chat.Component
 
 class FarmingweightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, playerName: String): BaseWeightOverviewScreen(oldScreen, playerName) {
 
-    private val storage
-        get() = FarmingweightManager.storage
+    private val storage get() = FarmingweightManager.storage
 
     override val weightName: String = "Farming Weight"
     override val totalWeight: Float get() = storage.weight
