@@ -318,11 +318,11 @@ object TrackingHandler {
         if (!useBazaar) {
             val npcMoney = moneyMadeNPC
 
-            if (NpcPrices.getNpcPrice(collection) != 0) {
+            if (NpcPrices.getNpcPrice(collection) != -1.0) {
                 if (riftTracking) {
-                    lines.add(Component.literal("   §6Motes Made: §f$${formatLong(npcMoney)}   " + "§6Rate: §f$${formatLong(moneyRateNPC)}/h"))
+                    lines.add(Component.literal("   §6Motes Made: §f$${formatDouble(npcMoney)}   " + "§6Rate: §f$${formatDouble(moneyRateNPC)}/h"))
                 } else {
-                    lines.add(Component.literal("   §6Money Made (NPC): §f$${formatLong(npcMoney)}   " + "§6Rate: §f$${formatLong(moneyRateNPC)}/h"))
+                    lines.add(Component.literal("   §6Money Made (NPC): §f$${formatDouble(npcMoney)}   " + "§6Rate: §f$${formatDouble(moneyRateNPC)}/h"))
                 }
             }
         } else {
@@ -330,37 +330,37 @@ object TrackingHandler {
 
             when (collectionType) {
                 "normal" -> {
-                    val bazMoney = TrackingRates.baseMoneyMade[priceType] ?: 0L
-                    val bazRate = TrackingRates.baseMoneyRate[priceType] ?: 0L
+                    val bazMoney = TrackingRates.baseMoneyMade[priceType] ?: 0.0
+                    val bazRate = TrackingRates.baseMoneyRate[priceType] ?: 0.0
 
-                    lines.add(Component.literal("   §6Money Made (Bazaar): §f$${formatLong(bazMoney)}   " + "§6Rate: §f$${formatLong(bazRate)}/h"))
+                    lines.add(Component.literal("   §6Money Made (Bazaar): §f$${formatDouble(bazMoney)}   " + "§6Rate: §f$${formatDouble(bazRate)}/h"))
                 }
 
                 "enchanted" -> {
                     val effectiveBazaarType = getEffectiveBazaarType()
 
                     val bazMoney = if (effectiveBazaarType == BazaarType.ENCHANTED_VERSION) {
-                        TrackingRates.enchantedMoneyMade[priceType] ?: 0L
+                        TrackingRates.enchantedMoneyMade[priceType] ?: 0.0
                     } else {
-                        TrackingRates.superEnchantedMoneyMade[priceType] ?: 0L
+                        TrackingRates.superEnchantedMoneyMade[priceType] ?: 0.0
                     }
 
                     val bazRate = if (effectiveBazaarType == BazaarType.ENCHANTED_VERSION) {
-                        TrackingRates.enchantedMoneyRate[priceType] ?: 0L
+                        TrackingRates.enchantedMoneyRate[priceType] ?: 0.0
                     } else {
-                        TrackingRates.superEnchantedMoneyRate[priceType] ?: 0L
+                        TrackingRates.superEnchantedMoneyRate[priceType] ?: 0.0
                     }
 
-                    lines.add(Component.literal("   §6Money Made (Bazaar - ${effectiveBazaarType.shortName}): §f$${formatLong(bazMoney)}   " + "§6Rate: §f$${formatLong(bazRate)}/h"))
+                    lines.add(Component.literal("   §6Money Made (Bazaar - ${effectiveBazaarType.shortName}): §f$${formatDouble(bazMoney)}   " + "§6Rate: §f$${formatDouble(bazRate)}/h"))
                 }
 
                 "gemstone" -> {
                     val tier = gemstoneTier
 
-                    val gMoney = TrackingRates.gemstoneMoneyMade[tier]?.get(priceType) ?: 0L
-                    val gRate = TrackingRates.gemstoneMoneyRate[tier]?.get(priceType) ?: 0L
+                    val gMoney = TrackingRates.gemstoneMoneyMade[tier]?.get(priceType) ?: 0.0
+                    val gRate = TrackingRates.gemstoneMoneyRate[tier]?.get(priceType) ?: 0.0
 
-                    lines.add(Component.literal("   §6Money Made (${tier.displayName}): §f$${formatLong(gMoney)}   " + "§6Rate: §f$${formatLong(gRate)}/h"))
+                    lines.add(Component.literal("   §6Money Made (${tier.displayName}): §f$${formatDouble(gMoney)}   " + "§6Rate: §f$${formatDouble(gRate)}/h"))
                 }
             }
 
@@ -372,7 +372,7 @@ object TrackingHandler {
 
                 lines.add(
                     Component.literal("   §6Item price: §f${itemPrice?.let {
-                        if (it == 0f) "Unknown price"
+                        if (it == 0.0) "Unknown price"
                         else "$${formatLong(it.toLong())}" 
                     } ?: "Unknown price"}")
                 )
@@ -445,7 +445,7 @@ object TrackingHandler {
         }
     }
 
-    private fun getBazaarItemPrice(): Float? {
+    private fun getBazaarItemPrice(): Double? {
         return when (collectionType) {
             "enchanted" -> {
                 when (getEffectiveBazaarType()) {

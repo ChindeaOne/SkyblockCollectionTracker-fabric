@@ -210,7 +210,7 @@ object CollectionParser {
     private fun handleMoneyRate(): String? {
         if (collectionType == null) return null
 
-        val hasNpcPrice = NpcPrices.getNpcPrice(collection) != 0
+        val hasNpcPrice = NpcPrices.getNpcPrice(collection) != -1.0
 
         if (!useBazaar) {
             if (!hasNpcPrice) return null
@@ -219,36 +219,37 @@ object CollectionParser {
                 return if (riftTracking) "Motes/h: Calculating..." else "$/h (NPC): Calculating..."
             }
             if (riftTracking) {
-                return "Motes/h: ${StringUtils.formatLong(TrackingRates.moneyRateNPC)}"
+                return "Motes/h: ${StringUtils.formatDouble(TrackingRates.moneyRateNPC)}"
             }
 
-            return "$/h (NPC): ${StringUtils.formatLong(TrackingRates.moneyRateNPC)}"
+            return "$/h (NPC): ${StringUtils.formatDouble(TrackingRates.moneyRateNPC)}"
         }
 
         val money = getSingleBazaarRate()
-        return "$/h (Bazaar): ${StringUtils.formatLong(money)}${if (money > 0L) getMoneyDisplayLabel() else ""}"
+        return "$/h (Bazaar): ${StringUtils.formatDouble(money)}${if (money > 0L) getMoneyDisplayLabel() else ""}"
     }
 
     private fun handleMoneyMade(): String? {
         if (collectionType == null) return null
 
-        val hasNpcPrice = NpcPrices.getNpcPrice(collection) != 0
+        val hasNpcPrice = NpcPrices.getNpcPrice(collection) != -1.0
 
         if (!useBazaar) {
             if (!hasNpcPrice) return null
 
-            if (TrackingRates.moneyMadeNPC == 0L) {
+            if (TrackingRates.moneyMadeNPC == -1.0) {
                 return if (riftTracking) "Motes made: Calculating..." else "$ made (NPC): Calculating..."
             }
+
             if (riftTracking) {
-                return "Motes made: ${StringUtils.formatLong(TrackingRates.moneyMadeNPC)}"
+                return "Motes made: ${StringUtils.formatDouble(TrackingRates.moneyMadeNPC)}"
             }
 
-            return "$ made (NPC): ${StringUtils.formatLong(TrackingRates.moneyMadeNPC)}"
+            return "$ made (NPC): ${StringUtils.formatDouble(TrackingRates.moneyMadeNPC)}"
         }
 
         val money = getSingleBazaarMade()
-        return "$ made (Bazaar): ${StringUtils.formatLong(money)}${if (money > 0L) getMoneyDisplayLabel() else ""}"
+        return "$ made (Bazaar): ${StringUtils.formatDouble(money)}${if (money > 0L) getMoneyDisplayLabel() else ""}"
     }
 
     private fun handleCollectionSinceLast(): String {
@@ -294,13 +295,13 @@ object CollectionParser {
                     BazaarType.SUPER_ENCHANTED_VERSION -> if (bazaarPriceType == BazaarPriceType.INSTANT_BUY) BazaarPrices.superEnchantedInstantBuy else BazaarPrices.superEnchantedInstantSell
                 }
 
-                if (price == 0f) return "Item price: Unknown price"
+                if (price == 0.0) return "Item price: Unknown price"
                 return "Item price: ${formatLong(price.toLong())}"
             }
 
             "gemstone" -> {
                 val price = if (bazaarPriceType == BazaarPriceType.INSTANT_BUY) GemstonePrices.getInstantBuyPrice(gemstoneTier) else GemstonePrices.getInstantSellPrice(gemstoneTier)
-                if (price == 0f) return "Item price: Unknown price"
+                if (price == 0.0) return "Item price: Unknown price"
 
                 return "Item price: ${formatLong(price.toLong())}"
             }
@@ -365,27 +366,27 @@ object CollectionParser {
                         .filterNot { it == "gemstone" }
                         .sumOf { coll ->
                             when (CollectionsManager.multiCollectionTypes[coll]) {
-                                "normal" -> MultiTrackingRates.baseMoneyRate[coll]?.get(bazaarPriceType) ?: 0L
+                                "normal" -> MultiTrackingRates.baseMoneyRate[coll]?.get(bazaarPriceType) ?: 0.0
                                 "enchanted" -> {
                                     val map = if (getEffectiveBazaarType(coll) == BazaarType.ENCHANTED_VERSION) {
                                         MultiTrackingRates.enchantedMoneyRate[coll]
                                     } else {
                                         MultiTrackingRates.superEnchantedMoneyRate[coll]
                                     }
-                                    map?.get(bazaarPriceType) ?: 0L
+                                    map?.get(bazaarPriceType) ?: 0.0
                                 }
-                                else -> 0L
+                                else -> 0.0
                             }
                         }
 
                     val gemstoneTotal = if (collectionList.contains("gemstone")) {
                         MultiTrackingRates.seenGemstones.sumOf { gem -> getMultiGemstoneBazaarRate(gem) }
-                    } else 0L
+                    } else 0.0
 
                     normalAndEnchanted + gemstoneTotal
                 }
                 list.add("")
-                list.add("§eOverall $/h (Bazaar): ${formatLong(total)}")
+                list.add("§eOverall $/h (Bazaar): ${formatDouble(total)}")
             }
 
             MultiCollectionConfig.TrackingOptions.MONEY_MADE -> {
@@ -398,28 +399,28 @@ object CollectionParser {
                         .filterNot { it == "gemstone" }
                         .sumOf { coll ->
                             when (CollectionsManager.multiCollectionTypes[coll]) {
-                                "normal" -> MultiTrackingRates.baseMoneyMade[coll]?.get(bazaarPriceType) ?: 0L
+                                "normal" -> MultiTrackingRates.baseMoneyMade[coll]?.get(bazaarPriceType) ?: 0.0
                                 "enchanted" -> {
                                     val map = if (getEffectiveBazaarType(coll) == BazaarType.ENCHANTED_VERSION) {
                                         MultiTrackingRates.enchantedMoneyMade[coll]
                                     } else {
                                         MultiTrackingRates.superEnchantedMoneyMade[coll]
                                     }
-                                    map?.get(bazaarPriceType) ?: 0L
+                                    map?.get(bazaarPriceType) ?: 0.0
                                 }
-                                else -> 0L
+                                else -> 0.0
                             }
                         }
 
                     val gemstoneTotal = if (collectionList.contains("gemstone")) {
                         MultiTrackingRates.seenGemstones.sumOf { gem -> getMultiGemstoneBazaarMade(gem) }
-                    } else 0L
+                    } else 0.0
 
                     normalAndEnchanted + gemstoneTotal
                 }
 
                 list.add("")
-                list.add("§eOverall $ made (Bazaar): ${formatLong(total)}")
+                list.add("§eOverall $ made (Bazaar): ${formatDouble(total)}")
             }
 
             else -> {}
@@ -486,20 +487,20 @@ object CollectionParser {
             } else {
                 MultiTrackingRates.seenGemstones.sumOf { gem -> getMultiGemstoneNpcRate(gem) }
             }
-            return "Gemstone $/h (${if (useBazaar) "Bazaar" else "NPC"}): ${StringUtils.formatLong(total)}${getMoneyDisplayLabel(coll)}"
+            return "Gemstone $/h (${if (useBazaar) "Bazaar" else "NPC"}): ${StringUtils.formatDouble(total)}${getMoneyDisplayLabel(coll)}"
         }
 
         if (!useBazaar) {
             val key = if (MultiTrackingRates.seenGemstones.contains(coll)) "${coll}_${GemstoneTier.ROUGH}".uppercase() else coll
-            val npcRate = MultiTrackingRates.moneyRateNPC.getOrDefault(key, -1L)
+            val npcRate = MultiTrackingRates.moneyRateNPC.getOrDefault(key, -1.0)
             if (riftTracking) {
-                return "${formatCollectionName(coll)} Motes/h: ${StringUtils.formatLong(npcRate)}"
+                return "${formatCollectionName(coll)} Motes/h: ${StringUtils.formatDouble(npcRate)}"
             }
-            return "${formatCollectionName(coll)} $/h (NPC): ${StringUtils.formatLong(npcRate)}"
+            return "${formatCollectionName(coll)} $/h (NPC): ${StringUtils.formatDouble(npcRate)}"
         }
 
         val rate = getMultiBazaarRate(coll)
-        return "${formatCollectionName(coll)} $/h (Bazaar): ${StringUtils.formatLong(rate)}${getMoneyDisplayLabel(coll)}"
+        return "${formatCollectionName(coll)} $/h (Bazaar): ${StringUtils.formatDouble(rate)}${getMoneyDisplayLabel(coll)}"
     }
 
     private fun handleMultiMoneyMade(coll: String): String {
@@ -510,20 +511,20 @@ object CollectionParser {
             } else {
                 MultiTrackingRates.seenGemstones.sumOf { gem -> getMultiGemstoneNpcMade(gem) }
             }
-            return "Gemstone $ made (${if (useBazaar) "Bazaar" else "NPC"}): ${StringUtils.formatLong(total)}${getMoneyDisplayLabel(coll)}"
+            return "Gemstone $ made (${if (useBazaar) "Bazaar" else "NPC"}): ${StringUtils.formatDouble(total)}${getMoneyDisplayLabel(coll)}"
         }
 
         if (!useBazaar) {
             val key = if (MultiTrackingRates.seenGemstones.contains(coll)) "${coll}_${GemstoneTier.ROUGH}".uppercase() else coll
-            val npcMoney = MultiTrackingRates.moneyMadeNPC.getOrDefault(key, -1L)
+            val npcMoney = MultiTrackingRates.moneyMadeNPC.getOrDefault(key, -1.0)
             if (riftTracking) {
-                return "${formatCollectionName(coll)} Motes made: ${StringUtils.formatLong(npcMoney)}"
+                return "${formatCollectionName(coll)} Motes made: ${StringUtils.formatDouble(npcMoney)}"
             }
-            return "${formatCollectionName(coll)} $ made (NPC): ${StringUtils.formatLong(npcMoney)}"
+            return "${formatCollectionName(coll)} $ made (NPC): ${StringUtils.formatDouble(npcMoney)}"
         }
 
         val money = getMultiBazaarMade(coll)
-        return "${formatCollectionName(coll)} $ made (Bazaar): ${StringUtils.formatLong(money)}${getMoneyDisplayLabel(coll)}"
+        return "${formatCollectionName(coll)} $ made (Bazaar): ${StringUtils.formatDouble(money)}${getMoneyDisplayLabel(coll)}"
     }
 
     private fun handleMultiLeaderboard(list: MutableList<String>) {
@@ -590,73 +591,73 @@ object CollectionParser {
         }
     }
 
-    private fun getSingleBazaarRate(): Long {
+    private fun getSingleBazaarRate(): Double {
         return when (collectionType) {
-            "normal" -> TrackingRates.baseMoneyRate[bazaarPriceType] ?: 0L
+            "normal" -> TrackingRates.baseMoneyRate[bazaarPriceType] ?: 0.0
             "enchanted" -> {
                 val map = if (getEffectiveBazaarType() == BazaarType.ENCHANTED_VERSION) {
                     TrackingRates.enchantedMoneyRate
                 } else {
                     TrackingRates.superEnchantedMoneyRate
                 }
-                map[bazaarPriceType] ?: 0L
+                map[bazaarPriceType] ?: 0.0
             }
-            "gemstone" -> TrackingRates.gemstoneMoneyRate[gemstoneTier]?.get(bazaarPriceType) ?: 0L
-            else -> 0L
+            "gemstone" -> TrackingRates.gemstoneMoneyRate[gemstoneTier]?.get(bazaarPriceType) ?: 0.0
+            else -> 0.0
         }
     }
 
-    private fun getSingleBazaarMade(): Long {
+    private fun getSingleBazaarMade(): Double {
         return when (collectionType) {
-            "normal" -> TrackingRates.baseMoneyMade[bazaarPriceType] ?: 0L
+            "normal" -> TrackingRates.baseMoneyMade[bazaarPriceType] ?: 0.0
             "enchanted" -> {
                 val map = if (getEffectiveBazaarType() == BazaarType.ENCHANTED_VERSION) {
                     TrackingRates.enchantedMoneyMade
                 } else {
                     TrackingRates.superEnchantedMoneyMade
                 }
-                map[bazaarPriceType] ?: 0L
+                map[bazaarPriceType] ?: 0.0
             }
-            "gemstone" -> TrackingRates.gemstoneMoneyMade[gemstoneTier]?.get(bazaarPriceType) ?: 0L
-            else -> 0L
+            "gemstone" -> TrackingRates.gemstoneMoneyMade[gemstoneTier]?.get(bazaarPriceType) ?: 0.0
+            else -> 0.0
         }
     }
 
-    private fun getMultiBazaarRate(coll: String): Long {
+    private fun getMultiBazaarRate(coll: String): Double {
         if (GemstonesManager.checkIfGemstone(coll)) {
-            return MultiTrackingRates.gemstoneMoneyRate[coll]?.get(gemstoneTier)?.get(bazaarPriceType) ?: 0L
+            return MultiTrackingRates.gemstoneMoneyRate[coll]?.get(gemstoneTier)?.get(bazaarPriceType) ?: 0.0
         }
 
         return when (CollectionsManager.multiCollectionTypes[coll]) {
-            "normal" -> MultiTrackingRates.baseMoneyRate[coll]?.get(bazaarPriceType) ?: 0L
+            "normal" -> MultiTrackingRates.baseMoneyRate[coll]?.get(bazaarPriceType) ?: 0.0
             "enchanted" -> {
                 val map = if (getEffectiveBazaarType(coll) == BazaarType.ENCHANTED_VERSION) {
                     MultiTrackingRates.enchantedMoneyRate[coll]
                 } else {
                     MultiTrackingRates.superEnchantedMoneyRate[coll]
                 }
-                map?.get(bazaarPriceType) ?: 0L
+                map?.get(bazaarPriceType) ?: 0.0
             }
-            else -> 0L
+            else -> 0.0
         }
     }
 
-    private fun getMultiBazaarMade(coll: String): Long {
+    private fun getMultiBazaarMade(coll: String): Double {
         if (GemstonesManager.checkIfGemstone(coll)) {
-            return MultiTrackingRates.gemstoneMoneyMade[coll]?.get(gemstoneTier)?.get(bazaarPriceType) ?: 0L
+            return MultiTrackingRates.gemstoneMoneyMade[coll]?.get(gemstoneTier)?.get(bazaarPriceType) ?: 0.0
         }
 
         return when (CollectionsManager.multiCollectionTypes[coll]) {
-            "normal" -> MultiTrackingRates.baseMoneyMade[coll]?.get(bazaarPriceType) ?: 0L
+            "normal" -> MultiTrackingRates.baseMoneyMade[coll]?.get(bazaarPriceType) ?: 0.0
             "enchanted" -> {
                 val map = if (getEffectiveBazaarType(coll) == BazaarType.ENCHANTED_VERSION) {
                     MultiTrackingRates.enchantedMoneyMade[coll]
                 } else {
                     MultiTrackingRates.superEnchantedMoneyMade[coll]
                 }
-                map?.get(bazaarPriceType) ?: 0L
+                map?.get(bazaarPriceType) ?: 0.0
             }
-            else -> 0L
+            else -> 0.0
         }
     }
 
@@ -698,17 +699,17 @@ object CollectionParser {
         }
     }
 
-    private fun getMultiGemstoneNpcRate(gem: String): Long =
-        MultiTrackingRates.moneyRateNPC.getOrDefault("${gem}_${GemstoneTier.ROUGH}".uppercase(), 0L)
+    private fun getMultiGemstoneNpcRate(gem: String): Double =
+        MultiTrackingRates.moneyRateNPC.getOrDefault("${gem}_${GemstoneTier.ROUGH}".uppercase(), 0.0)
 
-    private fun getMultiGemstoneNpcMade(gem: String): Long =
-        MultiTrackingRates.moneyMadeNPC.getOrDefault("${gem}_${GemstoneTier.ROUGH}".uppercase(), 0L)
+    private fun getMultiGemstoneNpcMade(gem: String): Double =
+        MultiTrackingRates.moneyMadeNPC.getOrDefault("${gem}_${GemstoneTier.ROUGH}".uppercase(), 0.0)
 
-    private fun getMultiGemstoneBazaarRate(gem: String): Long =
-        MultiTrackingRates.gemstoneMoneyRate[gem]?.get(gemstoneTier)?.get(bazaarPriceType) ?: 0L
+    private fun getMultiGemstoneBazaarRate(gem: String): Double =
+        MultiTrackingRates.gemstoneMoneyRate[gem]?.get(gemstoneTier)?.get(bazaarPriceType) ?: 0.0
 
-    private fun getMultiGemstoneBazaarMade(gem: String): Long =
-        MultiTrackingRates.gemstoneMoneyMade[gem]?.get(gemstoneTier)?.get(bazaarPriceType) ?: 0L
+    private fun getMultiGemstoneBazaarMade(gem: String): Double =
+        MultiTrackingRates.gemstoneMoneyMade[gem]?.get(gemstoneTier)?.get(bazaarPriceType) ?: 0.0
 
     private fun getCompactedCollection(amount: Long, coll: String? = null): Pair<Double, String> {
         val targetCollection = coll ?: collection

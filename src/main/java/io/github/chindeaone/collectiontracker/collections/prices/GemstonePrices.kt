@@ -5,11 +5,11 @@ import io.github.chindeaone.collectiontracker.collections.BazaarCollectionsManag
 import io.github.chindeaone.collectiontracker.collections.GemstonesManager.GemstoneTier
 
 object GemstonePrices {
-    var gemstoneInstantBuyPrices: MutableMap<String, Float> = mutableMapOf()
-    var gemstoneInstantSellPrices: MutableMap<String, Float> = mutableMapOf()
+    var gemstoneInstantBuyPrices: MutableMap<String, Double> = mutableMapOf()
+    var gemstoneInstantSellPrices: MutableMap<String, Double> = mutableMapOf()
 
-    var multiGemstoneInstantBuyPrices: MutableMap<String, MutableMap<String, Float>> = mutableMapOf()
-    var multiGemstoneInstantSellPrices: MutableMap<String, MutableMap<String, Float>> = mutableMapOf()
+    var multiGemstoneInstantBuyPrices: MutableMap<String, MutableMap<String, Double>> = mutableMapOf()
+    var multiGemstoneInstantSellPrices: MutableMap<String, MutableMap<String, Double>> = mutableMapOf()
 
     fun setPrices(json: String) {
         val jsonObject = JsonParser.parseString(json).getAsJsonObject()
@@ -17,11 +17,11 @@ object GemstonePrices {
         val instantBuy = jsonObject.getAsJsonObject("INSTANT_BUY")
 
         for ((key, value) in instantSell.entrySet()) {
-            gemstoneInstantSellPrices[key] = value.asFloat
+            gemstoneInstantSellPrices[key] = value.asDouble
         }
 
         for ((key, value) in instantBuy.entrySet()) {
-            gemstoneInstantBuyPrices[key] = value.asFloat
+            gemstoneInstantBuyPrices[key] = value.asDouble
         }
 
         BazaarCollectionsManager.hasBazaarData = true
@@ -32,24 +32,24 @@ object GemstonePrices {
         val instantSell = jsonObject.getAsJsonObject("INSTANT_SELL")
         val instantBuy = jsonObject.getAsJsonObject("INSTANT_BUY")
 
-        val sellPrices: MutableMap<String, Float> = mutableMapOf()
+        val sellPrices: MutableMap<String, Double> = mutableMapOf()
         for ((key, value) in instantSell.entrySet()) {
-            sellPrices[key] = value.asFloat
+            sellPrices[key] = value.asDouble
         }
         multiGemstoneInstantSellPrices[collection] = sellPrices
 
-        val buyPrices: MutableMap<String, Float> = mutableMapOf()
+        val buyPrices: MutableMap<String, Double> = mutableMapOf()
         for ((key, value) in instantBuy.entrySet()) {
-            buyPrices[key] = value.asFloat
+            buyPrices[key] = value.asDouble
         }
         multiGemstoneInstantBuyPrices[collection] = buyPrices
 
         BazaarCollectionsManager.hasBazaarData = true
     }
 
-    fun getInstantBuyPrice(gemstoneTier: GemstoneTier): Float = gemstoneInstantBuyPrices.getOrDefault(gemstoneTier.name, 0.0f)
+    fun getInstantBuyPrice(gemstoneTier: GemstoneTier): Double = gemstoneInstantBuyPrices.getOrDefault(gemstoneTier.name, 0.0)
 
-    fun getInstantSellPrice(gemstoneTier: GemstoneTier): Float = gemstoneInstantSellPrices.getOrDefault(gemstoneTier.name, 0.0f)
+    fun getInstantSellPrice(gemstoneTier: GemstoneTier): Double = gemstoneInstantSellPrices.getOrDefault(gemstoneTier.name, 0.0)
 
     fun resetPrices() {
         gemstoneInstantBuyPrices.clear()

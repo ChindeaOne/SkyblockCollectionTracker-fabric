@@ -18,19 +18,19 @@ object BazaarPrices {
         override fun toString(): String = displayName
     }
 
-    var baseInstantBuy: Float = 0.0f
-    var baseInstantSell: Float = 0.0f
-    var enchantedInstantBuy: Float = 0.0f
-    var enchantedInstantSell: Float = 0.0f
-    var superEnchantedInstantBuy: Float = 0.0f
-    var superEnchantedInstantSell: Float = 0.0f
+    var baseInstantBuy: Double = 0.0
+    var baseInstantSell: Double = 0.0
+    var enchantedInstantBuy: Double = 0.0
+    var enchantedInstantSell: Double = 0.0
+    var superEnchantedInstantBuy: Double = 0.0
+    var superEnchantedInstantSell: Double = 0.0
 
-    val multiBaseInstantBuy: MutableMap<String, Float> = mutableMapOf()
-    val multiBaseInstantSell: MutableMap<String, Float> = mutableMapOf()
-    val multiEnchantedInstantBuy: MutableMap<String, Float> = mutableMapOf()
-    val multiEnchantedInstantSell: MutableMap<String, Float> = mutableMapOf()
-    val multiSuperEnchantedInstantBuy: MutableMap<String, Float> = mutableMapOf()
-    val multiSuperEnchantedInstantSell: MutableMap<String, Float> = mutableMapOf()
+    val multiBaseInstantBuy: MutableMap<String, Double> = mutableMapOf()
+    val multiBaseInstantSell: MutableMap<String, Double> = mutableMapOf()
+    val multiEnchantedInstantBuy: MutableMap<String, Double> = mutableMapOf()
+    val multiEnchantedInstantSell: MutableMap<String, Double> = mutableMapOf()
+    val multiSuperEnchantedInstantBuy: MutableMap<String, Double> = mutableMapOf()
+    val multiSuperEnchantedInstantSell: MutableMap<String, Double> = mutableMapOf()
 
     fun setPrices(json: String, type: String) {
         val jsonObject = JsonParser.parseString(json).getAsJsonObject()
@@ -39,8 +39,8 @@ object BazaarPrices {
             // normal: { "ITEM_ID": { "INSTANT_BUY": 25498.465, "INSTANT_SELL": 24380.9 } }
             for ((_, value) in jsonObject.entrySet()) {
                 val prices = value.getAsJsonObject()
-                baseInstantBuy = prices.get("INSTANT_BUY").asFloat
-                baseInstantSell = prices.get("INSTANT_SELL").asFloat
+                baseInstantBuy = prices.get("INSTANT_BUY").asDouble
+                baseInstantSell = prices.get("INSTANT_SELL").asDouble
                 break // Should only be one item
             }
         } else if (type == "enchanted") {
@@ -52,17 +52,17 @@ object BazaarPrices {
             val buyIterator = instantBuy.entrySet().iterator()
 
             if (sellIterator.hasNext()) {
-                enchantedInstantSell = sellIterator.next().value.asFloat
+                enchantedInstantSell = sellIterator.next().value.asDouble
             }
             if (buyIterator.hasNext()) {
-                enchantedInstantBuy = buyIterator.next().value.asFloat
+                enchantedInstantBuy = buyIterator.next().value.asDouble
             }
 
             if (sellIterator.hasNext()) {
-                superEnchantedInstantSell = sellIterator.next().value.asFloat
+                superEnchantedInstantSell = sellIterator.next().value.asDouble
             }
             if (buyIterator.hasNext()) {
-                superEnchantedInstantBuy = buyIterator.next().value.asFloat
+                superEnchantedInstantBuy = buyIterator.next().value.asDouble
             }
         }
     }
@@ -73,8 +73,8 @@ object BazaarPrices {
         if (type == "normal") {
             for ((_, value) in jsonObject.entrySet()) {
                 val prices = value.getAsJsonObject()
-                multiBaseInstantBuy[collection] = prices.get("INSTANT_BUY").asFloat
-                multiBaseInstantSell[collection] = prices.get("INSTANT_SELL").asFloat
+                multiBaseInstantBuy[collection] = prices.get("INSTANT_BUY").asDouble
+                multiBaseInstantSell[collection] = prices.get("INSTANT_SELL").asDouble
                 break
             }
         } else if (type == "enchanted") {
@@ -85,28 +85,28 @@ object BazaarPrices {
             val buyIterator = instantBuy.entrySet().iterator()
 
             if (sellIterator.hasNext()) {
-                multiEnchantedInstantSell[collection] = sellIterator.next().value.asFloat
+                multiEnchantedInstantSell[collection] = sellIterator.next().value.asDouble
             }
             if (buyIterator.hasNext()) {
-                multiEnchantedInstantBuy[collection] = buyIterator.next().value.asFloat
+                multiEnchantedInstantBuy[collection] = buyIterator.next().value.asDouble
             }
 
             if (sellIterator.hasNext()) {
-                multiSuperEnchantedInstantSell[collection] = sellIterator.next().value.asFloat
+                multiSuperEnchantedInstantSell[collection] = sellIterator.next().value.asDouble
             }
             if (buyIterator.hasNext()) {
-                multiSuperEnchantedInstantBuy[collection] = buyIterator.next().value.asFloat
+                multiSuperEnchantedInstantBuy[collection] = buyIterator.next().value.asDouble
             }
         }
     }
 
     fun resetPrices() {
-        baseInstantBuy = 0.0f
-        baseInstantSell = 0.0f
-        enchantedInstantBuy = 0.0f
-        enchantedInstantSell = 0.0f
-        superEnchantedInstantBuy = 0.0f
-        superEnchantedInstantSell = 0.0f
+        baseInstantBuy = 0.0
+        baseInstantSell = 0.0
+        enchantedInstantBuy = 0.0
+        enchantedInstantSell = 0.0
+        superEnchantedInstantBuy = 0.0
+        superEnchantedInstantSell = 0.0
 
         multiBaseInstantBuy.clear()
         multiBaseInstantSell.clear()

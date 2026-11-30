@@ -38,21 +38,21 @@ object TrackingRates {
     @Volatile var sacksCollectionGained: Long = 0L
 
     // NPC Money Tracking
-    @Volatile var moneyMadeNPC: Long = 0L
-    @Volatile var moneyRateNPC: Long = 0
+    @Volatile var moneyMadeNPC: Double = 0.0
+    @Volatile var moneyRateNPC: Double = 0.0
 
     // Bazaar Money Tracking (per tier and per price type)
-    val baseMoneyMade = ConcurrentHashMap<BazaarPriceType, Long>()
-    val baseMoneyRate = ConcurrentHashMap<BazaarPriceType, Long>()
+    val baseMoneyMade = ConcurrentHashMap<BazaarPriceType, Double>()
+    val baseMoneyRate = ConcurrentHashMap<BazaarPriceType, Double>()
 
-    val enchantedMoneyMade = ConcurrentHashMap<BazaarPriceType, Long>()
-    val enchantedMoneyRate = ConcurrentHashMap<BazaarPriceType, Long>()
+    val enchantedMoneyMade = ConcurrentHashMap<BazaarPriceType, Double>()
+    val enchantedMoneyRate = ConcurrentHashMap<BazaarPriceType, Double>()
 
-    val superEnchantedMoneyMade = ConcurrentHashMap<BazaarPriceType, Long>()
-    val superEnchantedMoneyRate = ConcurrentHashMap<BazaarPriceType, Long>()
+    val superEnchantedMoneyMade = ConcurrentHashMap<BazaarPriceType, Double>()
+    val superEnchantedMoneyRate = ConcurrentHashMap<BazaarPriceType, Double>()
 
-    val gemstoneMoneyMade = ConcurrentHashMap<GemstoneTier, ConcurrentHashMap<BazaarPriceType, Long>>()
-    val gemstoneMoneyRate = ConcurrentHashMap<GemstoneTier, ConcurrentHashMap<BazaarPriceType, Long>>()
+    val gemstoneMoneyMade = ConcurrentHashMap<GemstoneTier, ConcurrentHashMap<BazaarPriceType, Double>>()
+    val gemstoneMoneyRate = ConcurrentHashMap<GemstoneTier, ConcurrentHashMap<BazaarPriceType, Double>>()
 
     // Leaderboard tracking data
     @Volatile var playerCurrentRank: Int = -1
@@ -154,8 +154,8 @@ object TrackingRates {
         val collectedSinceStart = currentCollection - sessionStartCollection
 
         val npcPrice = NpcPrices.getNpcPrice(collection)
-        moneyMadeNPC = if (uptime > 0) floor(npcPrice * collectedSinceStart.toDouble()).toLong() else 0L
-        moneyRateNPC = if (uptime > 0) floor(npcPrice * collectedSinceStart / (uptime / 3600.0)).toLong() else 0
+        moneyMadeNPC = if (uptime > 0) floor(npcPrice * collectedSinceStart) else 0.0
+        moneyRateNPC = if (uptime > 0) floor(npcPrice * collectedSinceStart / (uptime / 3600.0)) else 0.0
 
         if (BazaarCollectionsManager.hasBazaarData) {
             updateBazaarMaps(collectedSinceStart, uptime)
@@ -185,8 +185,8 @@ object TrackingRates {
                 for (priceType in BazaarPriceType.entries) {
                     val price =
                         if (priceType == BazaarPriceType.INSTANT_BUY) BazaarPrices.baseInstantBuy else BazaarPrices.baseInstantSell
-                    val hourly = floor(price * (collectedSinceStart.toDouble() / 160) / (uptime / 3600.0)).toLong()
-                    val made = floor((price * collectedSinceStart).toDouble()).toLong()
+                    val hourly = floor(price * (collectedSinceStart.toDouble() / 160) / (uptime / 3600.0))
+                    val made = floor(price * collectedSinceStart)
 
                     baseMoneyRate[priceType] = hourly
                     baseMoneyMade[priceType] = made
@@ -197,19 +197,19 @@ object TrackingRates {
                 val enchDivisor = BazaarCollectionsManager.enchantedRecipe.values.firstOrNull()?.toDouble() ?: 1.0
                 for (priceType in BazaarPriceType.entries) {
                     val price = if (priceType == BazaarPriceType.INSTANT_BUY) BazaarPrices.enchantedInstantBuy else BazaarPrices.enchantedInstantSell
-                    val hourly = floor(price * (collectedSinceStart.toDouble() / enchDivisor) / (uptime / 3600.0)).toLong()
-                    val made = floor(price * (collectedSinceStart.toDouble() / enchDivisor)).toLong()
+                    val hourly = floor(price * (collectedSinceStart.toDouble() / enchDivisor) / (uptime / 3600.0))
+                    val made = floor(price * (collectedSinceStart / enchDivisor))
 
                     enchantedMoneyRate[priceType] = hourly
                     enchantedMoneyMade[priceType] = made
                 }
 
-                if (BazaarPrices.superEnchantedInstantBuy != 0.0f) {
+                if (BazaarPrices.superEnchantedInstantBuy != 0.0) {
                     val superDivisor = BazaarCollectionsManager.superEnchantedRecipe.values.firstOrNull()?.toDouble() ?: 1.0
                     for (priceType in BazaarPriceType.entries) {
                         val price = if (priceType == BazaarPriceType.INSTANT_BUY) BazaarPrices.superEnchantedInstantBuy else BazaarPrices.superEnchantedInstantSell
-                        val hourly = floor(price * (collectedSinceStart.toDouble() / superDivisor) / (uptime / 3600.0)).toLong()
-                        val made = floor(price * (collectedSinceStart.toDouble() / superDivisor)).toLong()
+                        val hourly = floor(price * (collectedSinceStart / superDivisor) / (uptime / 3600.0))
+                        val made = floor(price * (collectedSinceStart / superDivisor))
 
                         superEnchantedMoneyRate[priceType] = hourly
                         superEnchantedMoneyMade[priceType] = made
@@ -226,11 +226,11 @@ object TrackingRates {
                     val buyPrice = GemstonePrices.getInstantBuyPrice(tier)
                     val sellPrice = GemstonePrices.getInstantSellPrice(tier)
 
-                    buyMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * (collectedSinceStart.toDouble() / divisor) / (uptime / 3600.0)).toLong()
-                    buyMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * (collectedSinceStart.toDouble() / divisor) / (uptime / 3600.0)).toLong()
+                    buyMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * (collectedSinceStart/ divisor) / (uptime / 3600.0))
+                    buyMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * (collectedSinceStart/ divisor) / (uptime / 3600.0))
 
-                    madeBuyMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * (collectedSinceStart.toDouble() / divisor)).toLong()
-                    madeBuyMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * (collectedSinceStart.toDouble() / divisor)).toLong()
+                    madeBuyMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * (collectedSinceStart / divisor))
+                    madeBuyMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * (collectedSinceStart/ divisor))
                 }
             }
         }
@@ -238,7 +238,7 @@ object TrackingRates {
 
     private val isTrackingDataReady: Boolean
         get() {
-            val npcReady = NpcPrices.getNpcPrice(collection) > 0
+            val npcReady = NpcPrices.getNpcPrice(collection) != -1.0
             if (npcReady) return true
 
             if (!BazaarCollectionsManager.hasBazaarData) return true
@@ -263,8 +263,8 @@ object TrackingRates {
     }
 
     fun clearAllMoneyMaps() {
-        moneyMadeNPC = 0L
-        moneyRateNPC = 0L
+        moneyMadeNPC = 0.0
+        moneyRateNPC = 0.0
         baseMoneyMade.clear()
         baseMoneyRate.clear()
         enchantedMoneyMade.clear()

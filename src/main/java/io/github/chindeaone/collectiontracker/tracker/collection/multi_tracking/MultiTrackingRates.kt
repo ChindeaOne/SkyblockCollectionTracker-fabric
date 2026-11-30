@@ -31,21 +31,21 @@ object MultiTrackingRates {
     val seenGemstones: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     // NPC Money Tracking
-    val moneyMadeNPC = ConcurrentHashMap<String, Long>()
-    val moneyRateNPC = ConcurrentHashMap<String, Long>()
+    val moneyMadeNPC = ConcurrentHashMap<String, Double>()
+    val moneyRateNPC = ConcurrentHashMap<String, Double>()
 
     // Bazaar Money Tracking (per tier and per price type)
-    val baseMoneyMade = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Long>>()
-    val baseMoneyRate = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Long>>()
+    val baseMoneyMade = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Double>>()
+    val baseMoneyRate = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Double>>()
 
-    val enchantedMoneyMade = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Long>>()
-    val enchantedMoneyRate = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Long>>()
+    val enchantedMoneyMade = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Double>>()
+    val enchantedMoneyRate = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Double>>()
 
-    val superEnchantedMoneyMade = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Long>>()
-    val superEnchantedMoneyRate = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Long>>()
+    val superEnchantedMoneyMade = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Double>>()
+    val superEnchantedMoneyRate = ConcurrentHashMap<String, ConcurrentHashMap<BazaarPriceType, Double>>()
 
-    val gemstoneMoneyMade = ConcurrentHashMap<String, ConcurrentHashMap<GemstoneTier, ConcurrentHashMap<BazaarPriceType, Long>>>()
-    val gemstoneMoneyRate = ConcurrentHashMap<String, ConcurrentHashMap<GemstoneTier, ConcurrentHashMap<BazaarPriceType, Long>>>()
+    val gemstoneMoneyMade = ConcurrentHashMap<String, ConcurrentHashMap<GemstoneTier, ConcurrentHashMap<BazaarPriceType, Double>>>()
+    val gemstoneMoneyRate = ConcurrentHashMap<String, ConcurrentHashMap<GemstoneTier, ConcurrentHashMap<BazaarPriceType, Double>>>()
 
     // Leaderboard tracking data
     @Volatile var playerCurrentRank = -1
@@ -73,8 +73,8 @@ object MultiTrackingRates {
                     GemstonesManager.gemstones.forEach { gemstoneType ->
                         GemstoneTier.entries.forEach { tier ->
                             val keyPrefix = ("${gemstoneType}_${tier.name}").uppercase()
-                            moneyRateNPC.putIfAbsent(keyPrefix, 0L)
-                            moneyMadeNPC.putIfAbsent(keyPrefix, 0L)
+                            moneyRateNPC.putIfAbsent(keyPrefix, 0.0)
+                            moneyMadeNPC.putIfAbsent(keyPrefix, 0.0)
                         }
                     }
                 }
@@ -132,7 +132,7 @@ object MultiTrackingRates {
         if (coll != "gemstone") {
             // NPC Prices
             val npcPrice = NpcPrices.getNpcPrice(coll)
-            moneyRateNPC[coll] = if (uptime > 0) (npcPrice * collectedSinceStart / (uptime / 3600.0)).toLong() else 0L
+            moneyRateNPC[coll] = if (uptime > 0) (npcPrice * collectedSinceStart / (uptime / 3600.0)) else 0.0
             moneyMadeNPC[coll] = npcPrice * collectedSinceStart
 
             // Bazaar Prices
@@ -195,46 +195,46 @@ object MultiTrackingRates {
         val type = CollectionsManager.multiCollectionTypes[coll] ?: return
         when (type) {
             "normal" -> {
-                val buyPrice = BazaarPrices.multiBaseInstantBuy[coll] ?: 0f
-                val sellPrice = BazaarPrices.multiBaseInstantSell[coll] ?: 0f
+                val buyPrice = BazaarPrices.multiBaseInstantBuy[coll] ?: 0.0
+                val sellPrice = BazaarPrices.multiBaseInstantSell[coll] ?: 0.0
 
                 val rateMap = baseMoneyRate.computeIfAbsent(coll) { ConcurrentHashMap() }
                 val madeMap = baseMoneyMade.computeIfAbsent(coll) { ConcurrentHashMap() }
 
-                rateMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * collectedSinceStart  / (uptime / 3600.0)).toLong()
-                rateMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * collectedSinceStart  / (uptime / 3600.0)).toLong()
-                madeMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * collectedSinceStart).toLong()
-                madeMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * collectedSinceStart).toLong()
+                rateMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * collectedSinceStart  / (uptime / 3600.0))
+                rateMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * collectedSinceStart  / (uptime / 3600.0))
+                madeMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * collectedSinceStart)
+                madeMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * collectedSinceStart)
             }
             "enchanted" -> {
                 val enchantedRecipe = BazaarCollectionsManager.multiEnchantedRecipes[coll]
                 val enchantedDivisor = enchantedRecipe?.values?.firstOrNull()?.toDouble() ?: 1.0
 
-                val eBuyPrice = BazaarPrices.multiEnchantedInstantBuy[coll] ?: 0f
-                val eSellPrice = BazaarPrices.multiEnchantedInstantSell[coll] ?: 0f
+                val eBuyPrice = BazaarPrices.multiEnchantedInstantBuy[coll] ?: 0.0
+                val eSellPrice = BazaarPrices.multiEnchantedInstantSell[coll] ?: 0.0
 
                 val enchRateMap = enchantedMoneyRate.computeIfAbsent(coll) { ConcurrentHashMap() }
                 val enchMadeMap = enchantedMoneyMade.computeIfAbsent(coll) { ConcurrentHashMap() }
 
-                enchRateMap[BazaarPriceType.INSTANT_BUY] = floor(eBuyPrice * (collectedSinceStart / enchantedDivisor) / (uptime / 3600.0)).toLong()
-                enchRateMap[BazaarPriceType.INSTANT_SELL] = floor(eSellPrice * (collectedSinceStart / enchantedDivisor) / (uptime / 3600.0)).toLong()
-                enchMadeMap[BazaarPriceType.INSTANT_BUY] = floor(eBuyPrice * (collectedSinceStart / enchantedDivisor)).toLong()
-                enchMadeMap[BazaarPriceType.INSTANT_SELL] = floor(eSellPrice * (collectedSinceStart / enchantedDivisor)).toLong()
+                enchRateMap[BazaarPriceType.INSTANT_BUY] = floor(eBuyPrice * (collectedSinceStart / enchantedDivisor) / (uptime / 3600.0))
+                enchRateMap[BazaarPriceType.INSTANT_SELL] = floor(eSellPrice * (collectedSinceStart / enchantedDivisor) / (uptime / 3600.0))
+                enchMadeMap[BazaarPriceType.INSTANT_BUY] = floor(eBuyPrice * (collectedSinceStart / enchantedDivisor))
+                enchMadeMap[BazaarPriceType.INSTANT_SELL] = floor(eSellPrice * (collectedSinceStart / enchantedDivisor))
 
-                val seBuyPrice = BazaarPrices.multiSuperEnchantedInstantBuy[coll] ?: 0f
-                val seSellPrice = BazaarPrices.multiSuperEnchantedInstantSell[coll] ?: 0f
+                val seBuyPrice = BazaarPrices.multiSuperEnchantedInstantBuy[coll] ?: 0.0
+                val seSellPrice = BazaarPrices.multiSuperEnchantedInstantSell[coll] ?: 0.0
 
-                if (seBuyPrice != 0f) {
+                if (seBuyPrice != 0.0) {
                     val superEnchantedRecipe = BazaarCollectionsManager.multiSuperEnchantedRecipes[coll]
                     val superDivisor = superEnchantedRecipe?.values?.firstOrNull()?.toDouble() ?: 1.0
 
                     val seRateMap = superEnchantedMoneyRate.computeIfAbsent(coll) { ConcurrentHashMap() }
                     val seMadeMap = superEnchantedMoneyMade.computeIfAbsent(coll) { ConcurrentHashMap() }
 
-                    seRateMap[BazaarPriceType.INSTANT_BUY] = floor(seBuyPrice * (collectedSinceStart / superDivisor) / (uptime / 3600.0)).toLong()
-                    seRateMap[BazaarPriceType.INSTANT_SELL] = floor(seSellPrice * (collectedSinceStart / superDivisor) / (uptime / 3600.0)).toLong()
-                    seMadeMap[BazaarPriceType.INSTANT_BUY] = floor(seBuyPrice * (collectedSinceStart / superDivisor)).toLong()
-                    seMadeMap[BazaarPriceType.INSTANT_SELL] = floor(seSellPrice * (collectedSinceStart / superDivisor)).toLong()
+                    seRateMap[BazaarPriceType.INSTANT_BUY] = floor(seBuyPrice * (collectedSinceStart / superDivisor) / (uptime / 3600.0))
+                    seRateMap[BazaarPriceType.INSTANT_SELL] = floor(seSellPrice * (collectedSinceStart / superDivisor) / (uptime / 3600.0))
+                    seMadeMap[BazaarPriceType.INSTANT_BUY] = floor(seBuyPrice * (collectedSinceStart / superDivisor))
+                    seMadeMap[BazaarPriceType.INSTANT_SELL] = floor(seSellPrice * (collectedSinceStart / superDivisor))
                 }
             }
         }
@@ -246,12 +246,12 @@ object MultiTrackingRates {
         // NPC Prices
         val baseNpcPrice = NpcPrices.getNpcPrice(gemstoneKey)
 
-        if (baseNpcPrice != -1) {
+        if (baseNpcPrice != -1.0) {
             for (tier in GemstoneTier.entries) {
                 val keyPrefix = "${gemstoneType.uppercase()}_${tier.name}"
                 val multiplier = tier.recipeAmount.toDouble()
-                moneyRateNPC[keyPrefix] = if (uptime > 0) floor(baseNpcPrice * multiplier * collectedSinceStart / (uptime / 3600.0)).toLong() else 0L
-                moneyMadeNPC[keyPrefix] = floor(baseNpcPrice * multiplier * collectedSinceStart).toLong()
+                moneyRateNPC[keyPrefix] = if (uptime > 0) floor(baseNpcPrice * multiplier * collectedSinceStart / (uptime / 3600.0)) else 0.0
+                moneyMadeNPC[keyPrefix] = floor(baseNpcPrice * multiplier * collectedSinceStart)
             }
         }
 
@@ -264,18 +264,18 @@ object MultiTrackingRates {
             val collMadeMap = gemstoneMoneyMade.computeIfAbsent(gemstoneType) { ConcurrentHashMap() }
 
             for (tier in GemstoneTier.entries) {
-                val buyPrice = gemstoneBuyPrices[tier.name] ?: 0f
-                val sellPrice = gemstoneSellPrices[tier.name] ?: 0f
+                val buyPrice = gemstoneBuyPrices[tier.name] ?: 0.0
+                val sellPrice = gemstoneSellPrices[tier.name] ?: 0.0
                 val divisor = tier.recipeAmount.toDouble()
 
                 val tierRateMap = collRateMap.computeIfAbsent(tier) { ConcurrentHashMap() }
                 val tierMadeMap = collMadeMap.computeIfAbsent(tier) { ConcurrentHashMap() }
 
-                tierRateMap[BazaarPriceType.INSTANT_BUY] = if (uptime > 0) floor(buyPrice * (collectedSinceStart / divisor) / (uptime / 3600.0)).toLong() else 0L
-                tierRateMap[BazaarPriceType.INSTANT_SELL] = if (uptime > 0) floor(sellPrice * (collectedSinceStart / divisor) / (uptime / 3600.0)).toLong() else 0L
+                tierRateMap[BazaarPriceType.INSTANT_BUY] = if (uptime > 0) floor(buyPrice * (collectedSinceStart / divisor) / (uptime / 3600.0)) else 0.0
+                tierRateMap[BazaarPriceType.INSTANT_SELL] = if (uptime > 0) floor(sellPrice * (collectedSinceStart / divisor) / (uptime / 3600.0)) else 0.0
 
-                tierMadeMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * (collectedSinceStart / divisor)).toLong()
-                tierMadeMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * (collectedSinceStart / divisor)).toLong()
+                tierMadeMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * (collectedSinceStart / divisor))
+                tierMadeMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * (collectedSinceStart / divisor))
             }
         }
     }

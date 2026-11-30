@@ -14,12 +14,12 @@ object FetchNpcPrices {
     var hasNpcPrice: Boolean = false
 
     fun fetchPrices() {
-        ApiManager.requestAsync("${ApiManager.API_URL}/npc")
+        ApiManager.requestAsync("${ApiManager.API_URL}/npc2")
             .thenAccept { response ->
                 if (response.statusCode() == 200) {
-                    val prices = Gson().fromJson<Map<String, Int>>(
+                    val prices = Gson().fromJson<Map<String, Double>>(
                         response.body(),
-                        object : TypeToken<Map<String, Int>>() {}.type
+                        object : TypeToken<Map<String, Double>>() {}.type
                     )
 
                     NpcPrices.collectionPrices.putAll(prices)

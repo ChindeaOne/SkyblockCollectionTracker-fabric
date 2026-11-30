@@ -39,7 +39,6 @@ import io.github.chindeaone.collectiontracker.utils.EpochMark.Companion.formatCl
 import io.github.chindeaone.collectiontracker.utils.EpochMark.Companion.formatInWords
 import io.github.chindeaone.collectiontracker.utils.Hypixel.server
 import io.github.chindeaone.collectiontracker.utils.NumbersUtils.formatDouble
-import io.github.chindeaone.collectiontracker.utils.NumbersUtils.formatLong
 import io.github.chindeaone.collectiontracker.utils.PlayerData
 import io.github.chindeaone.collectiontracker.utils.StringUtils.formatBazaarItemName
 import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
@@ -305,11 +304,11 @@ object MultiTrackingHandler  {
             else -> "NPC"
         }
 
-        var totalMoneyMade = 0L
-        var totalMoneyRate = 0L
+        var totalMoneyMade = 0.0
+        var totalMoneyRate = 0.0
 
-        var totalGemstoneMoneyMade = 0L
-        var totalGemstoneMoneyRate = 0L
+        var totalGemstoneMoneyMade = 0.0
+        var totalGemstoneMoneyRate = 0.0
 
         // Non-gemstone collections
         for (coll in trackedCollections) {
@@ -338,10 +337,7 @@ object MultiTrackingHandler  {
 
             when (summaryStatsName) {
                 "COLLECTION" -> {
-                    line.append(
-                        "§f${formatDouble(compactedAmount)} " +
-                                "§7(${formatDouble(compactedRate)}/h)"
-                    )
+                    line.append("§f${formatDouble(compactedAmount)} " + "§7(${formatDouble(compactedRate)}/h)")
 
                     if (compactSuffix.isNotEmpty()) {
                         line.append(" §7[$compactSuffix]")
@@ -357,10 +353,7 @@ object MultiTrackingHandler  {
                 }
 
                 "BOTH" -> {
-                    line.append(
-                        "§f${formatDouble(compactedAmount)} " +
-                                "§7(${formatDouble(compactedRate)}/h)"
-                    )
+                    line.append("§f${formatDouble(compactedAmount)} " + "§7(${formatDouble(compactedRate)}/h)")
 
                     if (compactSuffix.isNotEmpty()) {
                         line.append(" §7[$compactSuffix]")
@@ -389,8 +382,7 @@ object MultiTrackingHandler  {
             for (gemstone in MultiTrackingRates.seenGemstones) {
                 val formattedName = formatCollectionName(gemstone).toColor()
 
-                val (gemMoney, gemRate) =
-                    getMultiSummaryMoney(gemstone, shouldUseBazaar)
+                val (gemMoney, gemRate) = getMultiSummaryMoney(gemstone, shouldUseBazaar)
 
                 totalGemstoneMoneyMade += gemMoney
                 totalGemstoneMoneyRate += gemRate
@@ -398,20 +390,15 @@ object MultiTrackingHandler  {
                 val amount = MultiTrackingRates.collectionMade[gemstone] ?: 0L
                 val rate = MultiTrackingRates.collectionRate[gemstone] ?: 0L
 
-                val (compactedAmount, _) =
-                    getMultiSummaryCompactedCollection(amount, gemstone)
-                val (compactedRate, _) =
-                    getMultiSummaryCompactedCollection(rate, gemstone)
+                val (compactedAmount, _) = getMultiSummaryCompactedCollection(amount, gemstone)
+                val (compactedRate, _) = getMultiSummaryCompactedCollection(rate, gemstone)
 
                 val line = Component.literal("    - ").append(formattedName)
                 line.append("§r: ")
 
                 when (summaryStatsName) {
                     "COLLECTION" -> {
-                        line.append(
-                            "§f${formatDouble(compactedAmount)} " +
-                                    "§7(${formatDouble(compactedRate)}/h)"
-                        )
+                        line.append("§f${formatDouble(compactedAmount)} " + "§7(${formatDouble(compactedRate)}/h)")
                     }
 
                     "MONEY" -> {
@@ -419,11 +406,7 @@ object MultiTrackingHandler  {
                     }
 
                     "BOTH" -> {
-                        line.append(
-                            "§f${formatDouble(compactedAmount)} " +
-                                    "§7(${formatDouble(compactedRate)}/h)   "
-                        )
-
+                        line.append("§f${formatDouble(compactedAmount)} " + "§7(${formatDouble(compactedRate)}/h)   ")
                         line.append(getMultiSummaryMoneyText(gemMoney, gemRate, useMotes))
                     }
 
@@ -447,14 +430,14 @@ object MultiTrackingHandler  {
 
                 if (useMotes) {
                     totalLine.append(
-                        "§eTotal Motes: §f${formatLong(totalMoneyMade)}   " +
-                                "§eRate: §f${formatLong(totalMoneyRate)} Motes/h   " +
+                        "§eTotal Motes: §f${formatDouble(totalMoneyMade)}   " +
+                                "§eRate: §f${formatDouble(totalMoneyRate)} Motes/h   " +
                                 "§ePricing: §f$pricingLabel"
                     )
                 } else {
                     totalLine.append(
-                        "§eTotal Profit: §f$${formatLong(totalMoneyMade)}   " +
-                                "§eRate: §f$${formatLong(totalMoneyRate)}/h   " +
+                        "§eTotal Profit: §f$${formatDouble(totalMoneyMade)}   " +
+                                "§eRate: §f$${formatDouble(totalMoneyRate)}/h   " +
                                 "§ePricing: §f$pricingLabel"
                     )
                 }
@@ -538,7 +521,7 @@ object MultiTrackingHandler  {
         ChatUtils.sendSummary("§e§lMulti-Tracking Summary", lines)
     }
 
-    private fun getMultiSummaryItemPrice(coll: String): Float? {
+    private fun getMultiSummaryItemPrice(coll: String): Double? {
         if (GemstonesManager.checkIfGemstone(coll)) {
             val prices = when (bazaarPriceType) {
                 BazaarPriceType.INSTANT_BUY -> GemstonePrices.multiGemstoneInstantBuyPrices
@@ -570,7 +553,7 @@ object MultiTrackingHandler  {
         }
     }
 
-    private fun getMultiSummaryMoney(coll: String, shouldUseBazaar: Boolean): Pair<Long, Long> {
+    private fun getMultiSummaryMoney(coll: String, shouldUseBazaar: Boolean): Pair<Double, Double> {
         val priceType = bazaarPriceType
 
         if (!shouldUseBazaar) {
@@ -581,8 +564,8 @@ object MultiTrackingHandler  {
             }
 
             return Pair(
-                MultiTrackingRates.moneyMadeNPC.getOrDefault(key, 0L),
-                MultiTrackingRates.moneyRateNPC.getOrDefault(key, 0L)
+                MultiTrackingRates.moneyMadeNPC.getOrDefault(key, 0.0),
+                MultiTrackingRates.moneyRateNPC.getOrDefault(key, 0.0)
             )
         }
 
@@ -590,17 +573,17 @@ object MultiTrackingHandler  {
             return Pair(
                 MultiTrackingRates.gemstoneMoneyMade[coll]
                     ?.get(gemstoneTier)
-                    ?.get(priceType) ?: 0L,
+                    ?.get(priceType) ?: 0.0,
                 MultiTrackingRates.gemstoneMoneyRate[coll]
                     ?.get(gemstoneTier)
-                    ?.get(priceType) ?: 0L
+                    ?.get(priceType) ?: 0.0
             )
         }
 
         return when (multiCollectionTypes[coll]) {
             "normal" -> Pair(
-                MultiTrackingRates.baseMoneyMade[coll]?.get(priceType) ?: 0L,
-                MultiTrackingRates.baseMoneyRate[coll]?.get(priceType) ?: 0L
+                MultiTrackingRates.baseMoneyMade[coll]?.get(priceType) ?: 0.0,
+                MultiTrackingRates.baseMoneyRate[coll]?.get(priceType) ?: 0.0
             )
 
             "enchanted" -> {
@@ -614,10 +597,10 @@ object MultiTrackingHandler  {
                     BazaarType.SUPER_ENCHANTED_VERSION -> MultiTrackingRates.superEnchantedMoneyRate[coll]
                 }
 
-                Pair(madeMap?.get(priceType) ?: 0L, rateMap?.get(priceType) ?: 0L)
+                Pair(madeMap?.get(priceType) ?: 0.0, rateMap?.get(priceType) ?: 0.0)
             }
 
-            else -> Pair(0L, 0L)
+            else -> Pair(0.0, 0.0)
         }
     }
 
@@ -652,11 +635,11 @@ object MultiTrackingHandler  {
         }
     }
 
-    private fun getMultiSummaryMoneyText(made: Long, rate: Long, useMotes: Boolean): String {
+    private fun getMultiSummaryMoneyText(made: Double, rate: Double, useMotes: Boolean): String {
         return if (useMotes) {
-            "${formatLong(made)} motes §7(${formatLong(rate)} motes/h)"
+            "${formatDouble(made)} motes §7(${formatDouble(rate)} motes/h)"
         } else {
-            "$${formatLong(made)} §7($${formatLong(rate)}/h)"
+            "$${formatDouble(made)} §7($${formatDouble(rate)}/h)"
         }
     }
 
@@ -665,7 +648,7 @@ object MultiTrackingHandler  {
 
         val priceText = itemPrice
             ?.takeIf { it > 0f }
-            ?.let { "$${formatLong(it.toLong())}" }
+            ?.let { "$${formatDouble(it)}" }
             ?: "Unknown price"
 
         val itemName = getMultiSummaryItemName(coll)
