@@ -18,6 +18,8 @@ object ConsumableParser {
     private val REMAINING_TIME_REGEX = Regex("""Remaining:\s*(?:(?:(\d+):)?(\d+):)?(\d+)""") // hours in case future consumables will stack
     private val endTimes = EnumMap<Consumables, EpochMark>(Consumables::class.java)
 
+    private var pausedDurations: EnumMap<Consumables, Duration>? = null
+
     enum class Consumables(val displayName: String, val overlayName: String) {
         FILET_O_FORTUNE(
             displayName = "Filet O' Fortune",
@@ -45,8 +47,11 @@ object ConsumableParser {
 
     fun saveConsumableDurations() {
         Consumables.entries.forEach { buff ->
-            val remaining = endTimes[buff]?.keepPositive?.inWholeSeconds ?: 0L
-            ConfigHelper.setConsumableDuration(buff, remaining)
+            val remaining = if (pausedDurations != null) {
+                pausedDurations!![buff] ?: Duration.ZERO
+            } else endTimes[buff]?.keepPositive ?: Duration.ZERO
+
+            ConfigHelper.setConsumableDuration(buff, remaining.inWholeSeconds)
         }
     }
 
@@ -94,5 +99,25 @@ object ConsumableParser {
 
         endTimes[buff] = endTime
         ConfigHelper.setConsumableDuration(buff, 1.hours.inWholeSeconds)
+    }
+
+    fun pauseDurations() {
+        if (pausedDurations != null) return
+
+        pausedDurations = EnumMap<Consumables, Duration>(Consumables::class.java).apply {
+            Consumables.entries.forEach { buff ->
+                endTimes[buff]?.let { this[buff] = it.keepPositive }
+            }
+        }
+    }
+
+    fun resumeDurations() {
+        val durations = pausedDurations ?: return
+
+        durations.forEach { (buff, remaining) ->
+            endTimes[buff] = remaining.fromNow()
+        }
+
+        pausedDurations = null
     }
 }

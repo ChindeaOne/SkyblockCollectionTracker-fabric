@@ -30,6 +30,7 @@ import io.github.chindeaone.collectiontracker.tracker.skills.SkillTrackingHandle
 import io.github.chindeaone.collectiontracker.updater.ModrinthData
 import io.github.chindeaone.collectiontracker.utils.ServerUtils.serverStatus
 import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
+import io.github.chindeaone.collectiontracker.utils.parser.ConsumableParser
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 
@@ -71,14 +72,19 @@ object Hypixel {
             checkMinecraftServer()
         }
 
-        val isNowOnSkyblock = ScoreboardUtils.checkScoreboard() ?: return
-        val wasOnSkyblock = skyblock
+        val isNowInSkyblock = ScoreboardUtils.checkScoreboard()
+        if (isNowInSkyblock == null) {
+            if (skyblock) onSkyblockLeave()
+            return
+        }
 
-        if (wasOnSkyblock == isNowOnSkyblock) return
+        val wasInSkyblock = skyblock
 
-        skyblock = isNowOnSkyblock
+        if (wasInSkyblock == isNowInSkyblock) return
 
-        if (isNowOnSkyblock && HypixelUtils.isInHypixel) {
+        skyblock = isNowInSkyblock
+
+        if (isNowInSkyblock && HypixelUtils.isInHypixel) {
             onSkyblockJoin() // initialize data fetching and update checking
         } else {
             onSkyblockLeave() // pause tracking when leaving Skyblock
@@ -99,6 +105,8 @@ object Hypixel {
                 loadData()
                 checkForUpdates()
             }
+
+        ConsumableParser.resumeDurations()
     }
 
     private fun loadData() {
@@ -106,6 +114,8 @@ object Hypixel {
             fetchData()
             return
         }
+
+        ConsumableParser.loadConsumableDurations()
 
         ApiManager.authenticateMojang()
             .thenAccept { fetchedToken ->
@@ -185,10 +195,16 @@ object Hypixel {
         }
     }
 
-    private fun onSkyblockLeave() {
+    fun onSkyblockLeave() {
+        skyblock = false
+
+        // pause trackers
         if (TrackingHandler.isTracking) TrackingHandler.pauseTracking()
         if (MultiTrackingHandler.isMultiTracking) MultiTrackingHandler.pauseMultiTracking()
         if (SkillTrackingHandler.isTracking) SkillTrackingHandler.pauseTracking()
         if (ColeweightTrackingHandler.isTracking) ColeweightTrackingHandler.pauseTracking()
+
+        // save consumable times
+        ConsumableParser.pauseDurations()
     }
 }

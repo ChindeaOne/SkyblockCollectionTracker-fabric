@@ -18,7 +18,6 @@ import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.SkyblockCollectionTracker
 import io.github.chindeaone.collectiontracker.config.core.Position
 import io.github.chindeaone.collectiontracker.config.migration.ConfigMigrator
-import io.github.chindeaone.collectiontracker.utils.RuntimeConfigLoader
 import io.github.chindeaone.collectiontracker.utils.parser.ConsumableParser
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.LegacyStringChromaColourTypeAdapter
@@ -176,16 +175,13 @@ class ConfigManager {
         remove(root)
     }
 
-    fun loadFromConfig() {
-        RuntimeConfigLoader.loadConsumableDurations()
-    }
-
     @Synchronized
     fun save() {
         val config = config ?: error("[SCT]: Cannot save null config.")
-        val content = gson.toJson(config)
 
         ConsumableParser.saveConsumableDurations()
+
+        val content = gson.toJson(config)
 
         saveFileWithRetry(
             tempFile = File(configDirectory, "config.json.write"),

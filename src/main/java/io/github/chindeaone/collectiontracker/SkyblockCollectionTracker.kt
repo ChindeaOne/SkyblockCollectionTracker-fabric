@@ -31,7 +31,6 @@ object SkyblockCollectionTracker {
 
     private fun configInit(){
         configManager = ConfigManager()
-        configManager.loadFromConfig()
         configManager.startAutoSave()
     }
 

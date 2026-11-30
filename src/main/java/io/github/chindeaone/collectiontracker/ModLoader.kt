@@ -68,8 +68,15 @@ object ModLoader: ModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> Hypixel.onDisconnect() }
 
         ClientReceiveMessageEvents.GAME.register { message, actionBar ->
-            if (!HypixelUtils.isInSkyblock) return@register
             if (actionBar) return@register
+
+            val text = message.string
+            if ("You are AFK. Move around to return from AFK." in text || "You were spawned in Limbo." in text) {
+                Hypixel.onSkyblockLeave()
+                return@register
+            }
+
+            if (!HypixelUtils.isInSkyblock) return@register
 
             ChatListener.onChatMessage(message)
         }
