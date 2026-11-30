@@ -140,11 +140,15 @@ object HotfData {
     private fun isCOTF(name: String): Boolean = name == "Center of the Forest"
 
     fun updateLotteryFromChat(compactBuff: String) {
-        lottery.lastLotteryBuff = compactBuff
+        for (loadouts in hotfConfig.loadouts.values) {
+            loadouts.lottery.lastLotteryBuff = compactBuff
+        }
     }
 
     fun updateBeekeeperFromChat(compactBuff: String) {
-        beekeeper.lastBeekeeperBuff = compactBuff
+        for (loadouts in hotfConfig.loadouts.values) {
+            loadouts.beekeeper.lastBeekeeperBuff = compactBuff
+        }
     }
 
     fun resetHotf() {

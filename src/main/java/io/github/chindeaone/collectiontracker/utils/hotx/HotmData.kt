@@ -182,7 +182,9 @@ object HotmData {
     private fun isCOTM(name: String): Boolean = name == "Core of the Mountain"
 
     fun updateSkyMallFromChat(compactBuff: String) {
-        skyMall.lastSkyMallBuff = compactBuff
+        for (loadout in hotmConfig.loadouts.values) {
+            loadout.skyMall.lastSkyMallBuff = compactBuff
+        }
     }
 
     fun updateMayhemFromChat(component: Component): Boolean {
