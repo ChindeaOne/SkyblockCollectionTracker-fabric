@@ -12,7 +12,6 @@ import io.github.chindeaone.collectiontracker.api.eliteapi.EliteApiFetcher
 import io.github.chindeaone.collectiontracker.api.hypixelapi.HypixelHotxFetcher
 import io.github.chindeaone.collectiontracker.api.npcpriceapi.FetchNpcPrices
 import io.github.chindeaone.collectiontracker.api.riftweight.RiftweightFetcher
-import io.github.chindeaone.collectiontracker.api.serverapi.FetchVersions
 import io.github.chindeaone.collectiontracker.api.serverapi.FetchRepoData
 import io.github.chindeaone.collectiontracker.api.tokenapi.TokenManager
 import io.github.chindeaone.collectiontracker.api.waypointsapi.FetchWaypoints
@@ -38,7 +37,7 @@ object Hypixel {
 
     var server = false
     var skyblock = false
-    private var updateCheckPerformed = false
+    private var checkUpdatesOnJoin = false
 
     private var logger: Logger = LogManager.getLogger(Hypixel::class.java)
 
@@ -124,8 +123,8 @@ object Hypixel {
     }
 
     private fun checkForUpdates() {
-        if (updateCheckPerformed) return
-        updateCheckPerformed = true
+        if (checkUpdatesOnJoin) return
+        checkUpdatesOnJoin = true
 
         logger.info("[SCT]: Update stream status: $updateStream")
 
@@ -134,41 +133,43 @@ object Hypixel {
             return
         }
 
-        FetchRepoData.checkGithubReleases()
-            .thenRun {
-                RepoUtils.checkLatestVersion()
+        VersionUtils.isVersionIsSupported().thenAccept { supported ->
+            if (!supported) {
+                ChatUtils.sendMessage("§cSkyblockCollectionTracker is no longer supported on this Minecraft version. Please update to a newer version of Minecraft!")
+                return@thenAccept
             }
-            .thenAccept {
-                if (!VersionUtils.checkIfVersionIsSupported()) {
-                    ChatUtils.sendMessage("§cSkyblockCollectionTracker is no longer supported on this Minecraft version. Please update to a newer version of Minecraft!")
-                    return@thenAccept
-                }
 
-                if (RepoUtils.latestVersion != null) {
-                    when (updateType) {
-                        About.UpdateType.AUTOMATIC -> {
-                            ChatUtils.sendMessage("§eA new version for SkyblockCollectionTracker found: §a${RepoUtils.latestVersion}§e. It will be downloaded after closing the game.")
-                            UpdaterManager.update()
-                        }
-                        About.UpdateType.MANUAL -> {
-                            val url = ModrinthData.getModLink()
-                            ChatUtils.sendMessage("§eA new version for SkyblockCollectionTracker found: §a${RepoUtils.latestVersion}§e.")
-                            ChatUtils.sendClickableLinkComponent("§eClick here to manually download it.", "§eOpens the Modrinth page in your browser.", url)
-                        }
-                    }
-
-                    logger.info("[SCT]: New version found: ${RepoUtils.latestVersion}")
-                    ConfigHelper.disableUpdateChecks()
-                } else {
-                    if (!hasCheckedUpdate) {
-                        ChatUtils.sendMessage("§aThe mod has been updated successfully.")
-                        ChatUtils.sendCommandComponent("§eSee what changed here.", "/sct changelog")
-                        ConfigHelper.enableUpdateChecks()
-                        logger.info("[SCT]: The mod has been updated successfully.")
-                    }
-                    logger.info("[SCT]: No new version found.")
+            FetchRepoData.checkGithubReleases()
+                .thenRun {
+                    RepoUtils.checkLatestVersion()
                 }
-            }
+                .thenAccept {
+                    if (RepoUtils.latestVersion != null) {
+                        when (updateType) {
+                            About.UpdateType.AUTOMATIC -> {
+                                ChatUtils.sendMessage("§eA new version for SkyblockCollectionTracker found: §a${RepoUtils.latestVersion}§e. It will be downloaded after closing the game.")
+                                UpdaterManager.update()
+                            }
+                            About.UpdateType.MANUAL -> {
+                                val url = ModrinthData.getModLink()
+                                ChatUtils.sendMessage("§eA new version for SkyblockCollectionTracker found: §a${RepoUtils.latestVersion}§e.")
+                                ChatUtils.sendClickableLinkComponent("§eClick here to manually download it.", "§eOpens the Modrinth page in your browser.", url)
+                            }
+                        }
+
+                        logger.info("[SCT]: New version found: ${RepoUtils.latestVersion}")
+                        ConfigHelper.disableUpdateChecks()
+                    } else {
+                        if (!hasCheckedUpdate) {
+                            ChatUtils.sendMessage("§aThe mod has been updated successfully.")
+                            ChatUtils.sendCommandComponent("§eSee what changed here.", "/sct changelog")
+                            ConfigHelper.enableUpdateChecks()
+                            logger.info("[SCT]: The mod has been updated successfully.")
+                        }
+                        logger.info("[SCT]: No new version found.")
+                    }
+                }
+        }
     }
 
     fun fetchData() {
@@ -183,7 +184,6 @@ object Hypixel {
         if (!EliteApiFetcher.hasFarmingweightTopColors) EliteApiFetcher.fetchFarmingweightTopColors()
         if (!RiftweightFetcher.hasRiftweightLb) RiftweightFetcher.fetchRiftweightLbTop()
         if (!RiftweightFetcher.hasRiftweightTopColors) RiftweightFetcher.fetchRiftweightTopColors()
-        if (!FetchVersions.hasVersions) FetchVersions.fetchVersions()
 
         // one-time fetch
         if (!hasHotxData) {

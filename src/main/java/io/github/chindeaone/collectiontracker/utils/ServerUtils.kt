@@ -8,7 +8,6 @@ import io.github.chindeaone.collectiontracker.api.colors.FetchColors
 import io.github.chindeaone.collectiontracker.api.eliteapi.EliteApiFetcher
 import io.github.chindeaone.collectiontracker.api.npcpriceapi.FetchNpcPrices
 import io.github.chindeaone.collectiontracker.api.riftweight.RiftweightFetcher
-import io.github.chindeaone.collectiontracker.api.serverapi.FetchVersions
 import io.github.chindeaone.collectiontracker.api.tokenapi.TokenManager
 import io.github.chindeaone.collectiontracker.config.hasHotxData
 import io.github.chindeaone.collectiontracker.tracker.coleweight.ColeweightTrackingHandler
@@ -99,7 +98,6 @@ object ServerUtils {
                 EliteApiFetcher.hasFarmingweightLb &&
                 RiftweightFetcher.hasRiftweightLb &&
                 RiftweightFetcher.hasRiftweightTopColors &&
-                FetchVersions.hasVersions &&
                 hasHotxData
     }
 }

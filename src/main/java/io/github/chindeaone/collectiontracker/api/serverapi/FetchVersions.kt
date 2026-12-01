@@ -5,6 +5,7 @@ import io.github.chindeaone.collectiontracker.api.ApiManager
 import io.github.chindeaone.collectiontracker.utils.VersionUtils
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
+import java.util.concurrent.CompletableFuture
 
 object FetchVersions {
 
@@ -13,8 +14,8 @@ object FetchVersions {
     @Volatile
     var hasVersions = false
 
-    fun fetchVersions() {
-        ApiManager.requestAsync("${ApiManager.API_URL}/versions")
+    fun fetchVersions(): CompletableFuture<Void> {
+        return ApiManager.requestAsync("${ApiManager.API_URL}/versions")
             .thenAccept { response ->
                 if (response.statusCode() == 200) {
                     val jsonObject = JsonParser.parseString(response.body()).asJsonObject
