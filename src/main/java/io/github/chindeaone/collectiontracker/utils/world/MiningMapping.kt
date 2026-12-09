@@ -10,7 +10,7 @@ object MiningMapping {
         "Dwarven Mines",
         "Crystal Hollows",
         "Mineshaft",
-        "Gold Mine",
+        "Golemforge",
         "Deep Caverns",
         // other areas where you can mine
         "Hub",
@@ -27,7 +27,7 @@ object MiningMapping {
         "Dwarven Mines",
         "Crystal Hollows",
         "Mineshaft",
-        "Gold Mine",
+        "Golemforge",
         "Deep Caverns"
     )
 
@@ -54,7 +54,7 @@ object MiningMapping {
             "Dwarven Mines",
             "Crystal Hollows",
             "Mineshaft",
-            "Gold Mine",
+            "Golemforge",
             "Deep Caverns",
             "Crimson Isle", // for quartz and sulphur
             "Hub"
@@ -67,7 +67,7 @@ object MiningMapping {
             "Dwarven Mines", // stone, cobblestone
             "Crystal Hollows", // hard stone
             "Mineshaft", // hard stone
-            "Gold Mine", // stone, cobblestone
+            "Golemforge", // stone, cobblestone
             "Deep Caverns", // stone, cobblestone
             "The End", // for end stone and obsidian
             "Crimson Isle", // for red sand, mycelium, netherrack, glowstone
