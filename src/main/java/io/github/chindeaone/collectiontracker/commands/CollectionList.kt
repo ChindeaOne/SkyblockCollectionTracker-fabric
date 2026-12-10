@@ -22,11 +22,10 @@ object CollectionList {
         val categories = CollectionsManager.collections.entries
 
         val pages = ArrayList<Page>()
-        for (entry in categories) {
-            val category = entry.key
+        for ((category, value) in categories) {
             val color = categoryColors[category]!!
 
-            val allCollections = ArrayList(entry.value)
+            val allCollections = ArrayList(value)
             if (allCollections.isEmpty()) {
                 pages.add(Page(category, color, emptyList()))
                 continue
@@ -65,9 +64,8 @@ object CollectionList {
 
         var pageIndex = 1
 
-        for (entry in collectionsMap.entries) {
-            val category = entry.key
-            val allCollections = ArrayList(entry.value)
+        for ((category, value) in collectionsMap) {
+            val allCollections = ArrayList(value)
 
             val pagesForThisCategory = 1.coerceAtLeast(ceil(allCollections.size / PAGE_SIZE.toDouble()).toInt())
 
