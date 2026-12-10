@@ -100,6 +100,7 @@ object MiningMapping {
         Blocks.LAPIS_ORE to "ores",
         Blocks.NETHER_QUARTZ_ORE to "ores",
         Blocks.SPONGE to "ores", // sulphur
+        Blocks.COPPER_ORE to "ores",
 
         Blocks.EMERALD_BLOCK to "pure_ores",
         Blocks.DIAMOND_BLOCK to "pure_ores",
@@ -109,6 +110,9 @@ object MiningMapping {
         Blocks.REDSTONE_BLOCK to "pure_ores",
         Blocks.LAPIS_BLOCK to "pure_ores",
         Blocks.QUARTZ_BLOCK to "pure_ores",
+        Blocks.RAW_COPPER_BLOCK to "pure_ores",
+        Blocks.RAW_GOLD_BLOCK to "pure_ores",
+        Blocks.RAW_GOLD_BLOCK to "pure_ores",
 
         Blocks.STONE to "blocks", // stone and hard stone
         Blocks.COBBLESTONE to "blocks",
@@ -135,6 +139,8 @@ object MiningMapping {
         Blocks.TERRACOTTA to "dwarven_metals", // umber
         Blocks.INFESTED_COBBLESTONE to "dwarven_metals", // tungsten
         Blocks.CLAY to "dwarven_metals", // tungsten
+        Blocks.COBBLESTONE_STAIRS to "dwarven_metals", // tungsten
+        Blocks.COBBLESTONE_SLAB to "dwarven_metals", // tungsten
 
         Blocks.STAINED_GLASS.orange to "gemstones", // amber
         Blocks.STAINED_GLASS_PANE.orange to "gemstones", // amber
