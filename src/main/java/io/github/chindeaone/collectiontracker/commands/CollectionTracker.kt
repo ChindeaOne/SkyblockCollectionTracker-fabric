@@ -111,17 +111,23 @@ object CollectionTracker {
             val validCollections = mutableListOf<String>()
             for (collection in list) {
                 val coll = collection.lowercase().trim()
-                if (CollectionsManager.isCollection(coll)) {
-                    CollectionsManager.multiCollectionSource.add("collection")
-                } else CollectionsManager.multiCollectionSource.add("sacks")
-
                 if (!validCollections.contains(coll)) validCollections.add(coll)
             }
-            collectionList = validCollections
+
             // move gemstone to the end
             if (collectionList.contains("gemstone")) {
                 collectionList.remove("gemstone")
                 collectionList.add("gemstone")
+            }
+
+            collectionList = validCollections
+
+            for (coll in collectionList) {
+                if (CollectionsManager.isCollection(coll)) {
+                    CollectionsManager.multiCollectionSource.add("collection")
+                } else {
+                    CollectionsManager.multiCollectionSource.add("sacks")
+                }
             }
 
             // Check for rift collections
