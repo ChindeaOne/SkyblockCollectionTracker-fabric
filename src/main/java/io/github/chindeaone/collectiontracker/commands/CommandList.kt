@@ -5,6 +5,7 @@ import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
+import kotlin.math.ceil
 
 object CommandList {
 
@@ -19,86 +20,91 @@ object CommandList {
         val entries: List<CommandEntry>
     )
 
-    private val PAGES = listOf(
-        CommandPage("General", Colors.YELLOW.color, listOf(
-            CommandEntry("/sct", "Opens the GUI."),
-            CommandEntry("/sct commands", "Shows this message."),
-            CommandEntry("/sct commands <page>", "Jumps to a specific commands page."),
-            CommandEntry("/sct changelog", "Shows all recent changes to the mod."),
-            CommandEntry("/sct token", "Requests a new token if one is missing.")
-        )),
+    private const val PAGE_SIZE = 10
+    private val PAGES = buildPages()
 
-        CommandPage("Editing", Colors.LIGHT_PURPLE.color, listOf(
-            CommandEntry("/sct edit", "Opens the position editor."),
-            CommandEntry("/sct edit title", "Opens the title position editor.")
-        )),
+    private fun buildPages(): List<CommandPage> {
+        val pages = mutableListOf(
+            CommandPage("General", Colors.YELLOW.color, listOf(
+                CommandEntry("/sct", "Opens the GUI."),
+                CommandEntry("/sct commands", "Shows this message."),
+                CommandEntry("/sct commands <page>", "Jumps to a specific commands page."),
+                CommandEntry("/sct changelog", "Shows all recent changes to the mod."),
+                CommandEntry("/sct token", "Requests a new token if one is missing.")
+            )),
 
-        CommandPage("Tracking", Colors.DARK_AQUA.color, listOf(
-            CommandEntry("/sct track <collection 1> <collection 2> ...", "Tracks one or more collections at once."),
-            CommandEntry("/sct track <skill>", "Tracks your skill progress."),
-            CommandEntry("/sct stop <collection|skill>", "Stops collection or skill tracking."),
-            CommandEntry("/sct pause <collection|skill>", "Pauses collection or skill tracking."),
-            CommandEntry("/sct resume <collection|skill>", "Resumes collection or skill tracking."),
-            CommandEntry("/sct restart <collection|skill>", "Restarts collection or skill tracking."),
-        )),
+            CommandPage("Editing", Colors.LIGHT_PURPLE.color, listOf(
+                CommandEntry("/sct edit", "Opens the position editor."),
+                CommandEntry("/sct edit title", "Opens the title position editor.")
+            )),
 
-        CommandPage("Miscellaneous", Colors.BLUE.color, listOf(
-            CommandEntry("/sct collections", "Shows all available collections (page 1)."),
-            CommandEntry("/sct collections <page | category>", "Jumps to a specific collections page or category."),
+            CommandPage("Tracking", Colors.DARK_AQUA.color, listOf(
+                CommandEntry("/sct track <collection 1> <collection 2> ...", "Tracks one or more collections at once."),
+                CommandEntry("/sct track <skill>", "Tracks your skill progress."),
+                CommandEntry("/sct stop <collection|skill>", "Stops collection or skill tracking."),
+                CommandEntry("/sct pause <collection|skill>", "Pauses collection or skill tracking."),
+                CommandEntry("/sct resume <collection|skill>", "Resumes collection or skill tracking."),
+                CommandEntry("/sct restart <collection|skill>", "Restarts collection or skill tracking."),
+            )),
 
-            CommandEntry("/sct resetCommissionTracker", "Resets the commissions tracker."),
+            CommandPage("Miscellaneous", Colors.BLUE.color, listOf(
+                CommandEntry("/sct collections", "Shows all available collections (page 1)."),
+                CommandEntry("/sct collections <page | category>", "Jumps to a specific collections page or category."),
 
-            CommandEntry("/sct leaderboard", "Opens a custom screen to view the leaderboard for collections and skills."),
-            CommandEntry("/sct leaderboard remove <collection|skill>", "Removes a collection or skill from the leaderboard."),
-            CommandEntry("/sct milestone", "Opens a custom screen to set your milestones for collections and skills."),
-            CommandEntry("/sct milestone remove <collection|skill>", "Removes a collection or skill from the milestones."),
-        )),
+                CommandEntry("/sct resetCommissionTracker", "Resets the commissions tracker."),
 
-        CommandPage("Coleweight", Colors.AQUA.color, listOf(
-            CommandEntry("/sct cw", "Shows your Coleweight in chat."),
-            CommandEntry("/sct cw find [player]", "Shows a player's Coleweight in chat."),
-            CommandEntry("/sct cw profile [player]", "Shows a player's Coleweight profile."),
-            CommandEntry("/sct cw lb <length>", "Shows the Coleweight leaderboard in chat."),
+                CommandEntry("/sct leaderboard", "Opens a custom screen to view the leaderboard for collections and skills."),
+                CommandEntry("/sct leaderboard remove <collection|skill>", "Removes a collection or skill from the leaderboard."),
+                CommandEntry("/sct milestone", "Opens a custom screen to set your milestones for collections and skills."),
+                CommandEntry("/sct milestone remove <collection|skill>", "Removes a collection or skill from the milestones."),
+            )),
 
-            CommandEntry("/sct cw track", "Starts Coleweight tracking."),
-            CommandEntry("/sct cw pause", "Pauses Coleweight tracking."),
-            CommandEntry("/sct cw resume", "Resumes Coleweight tracking."),
-            CommandEntry("/sct cw restart", "Restarts Coleweight tracking."),
-            CommandEntry("/sct cw stop", "Stops Coleweight tracking."),
+            CommandPage("Coleweight", Colors.AQUA.color, listOf(
+                CommandEntry("/sct cw", "Shows your Coleweight in chat."),
+                CommandEntry("/sct cw find [player]", "Shows a player's Coleweight in chat."),
+                CommandEntry("/sct cw profile [player]", "Shows a player's Coleweight profile."),
+                CommandEntry("/sct cw lb <length>", "Shows the Coleweight leaderboard in chat."),
 
-            CommandEntry("/sct cw color set <player name> <hex color>", "Sets a custom Coleweight rank color for a player (client side only)."),
-            CommandEntry("/sct cw color remove <player name>", "Removes a player's custom Coleweight rank color (client side only)."),
-            CommandEntry("/sct cw color set global <hex color>", "Sets your own global Coleweight rank color (available only for the top 10 players in Coleweight)."),
+                CommandEntry("/sct cw track", "Starts Coleweight tracking."),
+                CommandEntry("/sct cw pause", "Pauses Coleweight tracking."),
+                CommandEntry("/sct cw resume", "Resumes Coleweight tracking."),
+                CommandEntry("/sct cw restart", "Restarts Coleweight tracking."),
+                CommandEntry("/sct cw stop", "Stops Coleweight tracking."),
 
-            CommandEntry("/sct timer <set | pause | resume | stop>", "Manages the general timer."),
-            CommandEntry("/sct sendTimer", "Sends your current timer in party chat."),
-            CommandEntry("/sct stopwatch <start | pause | resume | stop>", "Manages the stopwatch."),
-            CommandEntry("/sct sendStopwatch", "Sends your current stopwatch in party chat.")
-        )),
+                CommandEntry("/sct cw color set <player name> <hex color>", "Sets a custom Coleweight rank color for a player (client side only)."),
+                CommandEntry("/sct cw color remove <player name>", "Removes a player's custom Coleweight rank color (client side only)."),
+                CommandEntry("/sct cw color set global <hex color>", "Sets your own global Coleweight rank color (available only for the top 10 players in Coleweight)."),
 
-        CommandPage("Farming Weight", Colors.GREEN.color, listOf(
-            CommandEntry("/sct fw", "Shows your Farming Weight in chat."),
-            CommandEntry("/sct fw find [player]", "Shows a player's Farming Weight in chat."),
-            CommandEntry("/sct fw profile [player]", "Shows a player's Farming Weight profile."),
-            CommandEntry("/sct fw lb <length>", "Shows the Farming Weight leaderboard in chat."),
+                CommandEntry("/sct timer <set | pause | resume | stop>", "Manages the general timer."),
+                CommandEntry("/sct sendTimer", "Sends your current timer in party chat."),
+                CommandEntry("/sct stopwatch <start | pause | resume | stop>", "Manages the stopwatch."),
+                CommandEntry("/sct sendStopwatch", "Sends your current stopwatch in party chat.")
+            )),
 
-            CommandEntry("/sct fw color set <player name> <hex color>", "Sets a custom Farming Weight rank color for a player (client side only)."),
-            CommandEntry("/sct fw color remove <player name>", "Removes a player's custom Farming Weight rank color (client side only)."),
-            CommandEntry("/sct fw color set global <hex color>", "Sets your own global Farming Weight rank color (available only for the top 10 players in Farming Weight).")
-        )),
+            CommandPage("Farming Weight", Colors.GREEN.color, listOf(
+                CommandEntry("/sct fw", "Shows your Farming Weight in chat."),
+                CommandEntry("/sct fw find [player]", "Shows a player's Farming Weight in chat."),
+                CommandEntry("/sct fw profile [player]", "Shows a player's Farming Weight profile."),
+                CommandEntry("/sct fw lb <length>", "Shows the Farming Weight leaderboard in chat."),
 
-        CommandPage("Rift Weight", Colors.DARK_PURPLE.color, listOf(
-            CommandEntry("/sct rw", "Shows your Rift Weight in chat."),
-            CommandEntry("/sct rw find [player]", "Shows a player's Rift Weight in chat."),
-            CommandEntry("/sct rw profile [player]", "Shows a player's Rift Weight profile."),
-            CommandEntry("/sct rw lb <length>", "Shows the Rift Weight leaderboard in chat."),
+                CommandEntry("/sct fw color set <player name> <hex color>", "Sets a custom Farming Weight rank color for a player (client side only)."),
+                CommandEntry("/sct fw color remove <player name>", "Removes a player's custom Farming Weight rank color (client side only)."),
+                CommandEntry("/sct fw color set global <hex color>", "Sets your own global Farming Weight rank color (available only for the top 10 players in Farming Weight).")
+            )),
 
-            CommandEntry("/sct rw color set <player name> <hex color>", "Sets a custom Rift Weight rank color for a player (client side only)."),
-            CommandEntry("/sct rw color remove <player name>", "Removes a player's custom Rift Weight rank color (client side only)."),
-            CommandEntry("/sct rw color set global <hex color>", "Sets your own global Rift Weight rank color (available only for the top 10 players in Rift Weight).")
-        )),
+            CommandPage("Rift Weight", Colors.DARK_PURPLE.color, listOf(
+                CommandEntry("/sct rw", "Shows your Rift Weight in chat."),
+                CommandEntry("/sct rw find [player]", "Shows a player's Rift Weight in chat."),
+                CommandEntry("/sct rw profile [player]", "Shows a player's Rift Weight profile."),
+                CommandEntry("/sct rw lb <length>", "Shows the Rift Weight leaderboard in chat."),
 
-        CommandPage("Config Toggles", Colors.GRAY.color, listOf(
+                CommandEntry("/sct rw color set <player name> <hex color>", "Sets a custom Rift Weight rank color for a player (client side only)."),
+                CommandEntry("/sct rw color remove <player name>", "Removes a player's custom Rift Weight rank color (client side only)."),
+                CommandEntry("/sct rw color set global <hex color>", "Sets your own global Rift Weight rank color (available only for the top 10 players in Rift Weight).")
+            ))
+        )
+
+        val configToggleCommands = listOf(
             CommandEntry("/sct toggle miningStats", "Toggles the mining stats overlay."),
             CommandEntry("/sct toggle miningStatsOnlyOnMiningIslands", "Toggles the mining stats overlay in mining islands only."),
             CommandEntry("/sct toggle pickaxeAbility", "Toggles the pickaxe ability display."),
@@ -145,8 +151,20 @@ object CommandList {
             CommandEntry("/sct toggle lanternDeployable", "Toggles the lantern deployable overlay."),
             CommandEntry("/sct toggle lanternDeployableTitle", "Toggles the lantern deployable title notification."),
             CommandEntry("/sct toggle lanternDeployableOutOfRangeWarning", "Toggles the lantern deployable out of range warning.")
-        ))
-    )
+        )
+
+        val totalConfigPages = 1.coerceAtLeast(ceil(configToggleCommands.size / PAGE_SIZE.toDouble()).toInt())
+        var pageIndex = 1
+
+        for (i in configToggleCommands.indices step PAGE_SIZE) {
+            val end = (i + PAGE_SIZE).coerceAtMost(configToggleCommands.size)
+            val sub = configToggleCommands.subList(i, end)
+            pages.add(CommandPage("Config Toggles ($pageIndex/$totalConfigPages)", Colors.GRAY.color, sub))
+            pageIndex++
+        }
+
+        return pages
+    }
 
     fun showCommands(page: Int) {
         val totalPages = PAGES.size
