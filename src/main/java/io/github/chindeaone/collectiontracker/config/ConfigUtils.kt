@@ -590,6 +590,21 @@ object ConfigHelper {
         return partyNotifierConfig.stopwatchNotifier
     }
 
+    fun toggleLanternDeployable(): Boolean {
+        lanternDeployableConfig.enableDeployable = !enableDeployable
+        return lanternDeployableConfig.enableDeployable
+    }
+
+    fun toggleLanternDeployableTitle(): Boolean {
+        lanternDeployableConfig.showDeployableTitle = !showDeployableTitle
+        return lanternDeployableConfig.showDeployableTitle
+    }
+
+    fun toggleLanternDeployableOutOfRangeWarning(): Boolean {
+        lanternDeployableConfig.deployableOutOfRangeWarning = !deployableOutOfRangeWarning
+        return lanternDeployableConfig.deployableOutOfRangeWarning
+    }
+
     fun setConsumableDuration(buff: Consumables, duration: Long) {
         when (buff) {
             Consumables.FILET_O_FORTUNE -> consumableConfig.filetTime = duration
