@@ -79,6 +79,7 @@ class DummyOverlay(
 
         for (overlay in OverlayManager.all()) {
             when (event.button()) {
+                //~ if 26.3 '0' -> '1'
                 0 -> {
                     if (!overlay.isEnabled || "Global Title" == overlay.overlayLabel) continue
 
@@ -89,6 +90,7 @@ class DummyOverlay(
                         return true
                     }
                 }
+                //~ if 26.3 '1' -> '3'
                 1 -> {
                     if (!overlay.isEnabled || overlay.overlayLabel == "Global Title") continue
 
