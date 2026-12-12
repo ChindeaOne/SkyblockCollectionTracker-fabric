@@ -16,18 +16,15 @@ object ScoreboardUtils {
     private val timeRegex = Regex("(\\d{1,2}):(\\d{2})(am|pm)")
     private val scoreboardTitlePattern = Regex("SK[YI]BLOCK(?: CO-OP| GUEST)?(?: [♲☀Ⓑ])?")
 
-    var location: String = ""
-    var lastLocation: String = ""
-    var mineshaftType: String = ""
+    private var location: String = ""
+    private var lastLocation: String = ""
+    private var mineshaftType: String = ""
 
     var heatValue: Int = 0
     var coldValue: Int = 0
 
     var nextBuffTime: EpochMark? = null
-    var updated: Boolean = false
-    var timeLeft: Duration = Duration.ZERO
-
-    var checkTime: Boolean = true
+    private var wasMidnight: Boolean = false
 
     fun onClientTick() {
         if (ModLoader.clientTicks % 4L != 0L) return
@@ -85,23 +82,21 @@ object ScoreboardUtils {
 
             val untilMidnight = timeUntilMidnight(hour, minute, period)
 
-            // Initial sync when joining
-            if (checkTime) {
-                timeLeft = untilMidnight
+            // Sync time when joining or rejoining Skyblock
+            if (nextBuffTime?.isPassed != false) {
                 nextBuffTime = untilMidnight.fromNow()
-                checkTime = false
             }
 
             // Detect transition to a new SkyBlock day
             val isMidnight = hour == 12 && minute == 0 && period == "am"
 
             if (isMidnight) {
-                if (!updated) {
+                if (!wasMidnight) {
                     nextBuffTime = 20.minutes.fromNow()
-                    updated = true
+                    wasMidnight = true
                 }
             } else {
-                updated = false
+                wasMidnight = false
             }
         }
     }
