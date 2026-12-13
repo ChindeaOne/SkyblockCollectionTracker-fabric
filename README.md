@@ -104,6 +104,7 @@
 - Displays active commissions and progress from tab data.
 - Title notifications for completed and new commissions.
 - Toggleable commission tracking.
+- Option to display title notifications for Maniac Slayer and Corpse Looter commissions when entering a Mineshaft.
 - Keybinds for quick commission claiming.
 
 </details>
@@ -152,6 +153,14 @@
 - Tracks consumables like fiesta flask or filet o' fortune.
 - Configurable title alert when the consumable has expired.
 - Time is updated when opening the Active Effects menu (/effects).
+
+</details>
+
+<details>
+<summary><strong>Block Efficiency Tracker</strong></summary>
+
+- Tracks the efficiency of blocks mined, based on POM and Surveyor design.
+- Option to calculate efficiency based on your tracked collections or configured block types.
 
 </details>
 
