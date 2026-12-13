@@ -3,13 +3,17 @@ package io.github.chindeaone.collectiontracker.utils.ability
 import io.github.chindeaone.collectiontracker.config.attributeLevel
 import io.github.chindeaone.collectiontracker.config.cotfLevel
 import io.github.chindeaone.collectiontracker.config.cotmLevel
+import io.github.chindeaone.collectiontracker.config.showPickaxeExpiredAbilityTitle
+import io.github.chindeaone.collectiontracker.config.showPickaxeReadyAbilityTitle
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
 import io.github.chindeaone.collectiontracker.utils.hotx.HotfData
 import io.github.chindeaone.collectiontracker.utils.hotx.HotmData
 import io.github.chindeaone.collectiontracker.utils.inventory.ItemUtils
 import io.github.chindeaone.collectiontracker.utils.parser.AbilityItemParser
+import io.github.chindeaone.collectiontracker.utils.render.RenderUtils
 import io.github.chindeaone.collectiontracker.utils.world.IslandTracker
 import io.github.chindeaone.collectiontracker.utils.world.MiningMapping
+import net.minecraft.network.chat.Component
 import kotlin.collections.contains
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -61,6 +65,9 @@ object AbilityUtils {
 
     private var pendingPickaxeSnap: AbilitySnapshot? = null
 
+    private var expiredTitleShown = true
+    private var readyTitleShown = true
+
     fun getPickaxeEffectiveLevel(cotmLevel: Int, hasBlegg: Boolean): Int {
         val baseLevel = cotmLevel.coerceIn(1, 2)
         return if (hasBlegg) baseLevel + 1 else baseLevel
@@ -100,6 +107,8 @@ object AbilityUtils {
     }
 
     fun onClientTick() {
+        updateAbilityTitles()
+
         // only for MSB
         if (!pickaxeState.isActive || HotmData.currentPickaxeAbility != Ability.MINING_SPEED_BOOST) return
 
@@ -124,6 +133,35 @@ object AbilityUtils {
             val newDuration = Ability.MINING_SPEED_BOOST.getDuration(effectiveLevel)
 
             pickaxeState.updateDuration(newDuration)
+        }
+    }
+
+    private fun updateAbilityTitles() {
+        val abilityName = HotmData.currentPickaxeAbility.abilityName
+        val cooldown = finalPickaxeCooldown
+        val duration = finalPickaxeDuration
+
+        if (duration > 0) {
+            expiredTitleShown = false
+            readyTitleShown = false
+        }
+
+        if (duration == 0.0) {
+            if (showPickaxeExpiredAbilityTitle && !expiredTitleShown && cooldown > 0 && (abilityName != "Pickobulus")) {
+                val titleExpired = "§6[§3§kd§6] §b§l$abilityName §cExpired! §6[§3§kd§6]"
+                RenderUtils.showTitle(Component.literal(titleExpired))
+                expiredTitleShown = true
+            }
+
+            if (cooldown <= 0) {
+                if (showPickaxeReadyAbilityTitle && !readyTitleShown) {
+                    val titleReady = "§6[§3§kd§6] §b§l$abilityName §6[§3§kd§6]"
+                    RenderUtils.showTitle(Component.literal(titleReady))
+                    readyTitleShown = true
+                }
+            } else {
+                readyTitleShown = false
+            }
         }
     }
 

@@ -8,23 +8,16 @@ import io.github.chindeaone.collectiontracker.config.displayPickaxeAbility
 import io.github.chindeaone.collectiontracker.config.pickaxeAbilityDisplayIndicator
 import io.github.chindeaone.collectiontracker.config.pickaxeAbilityInMiningIslandsOnly
 import io.github.chindeaone.collectiontracker.config.pickaxeAbilityPosition
-import io.github.chindeaone.collectiontracker.config.showPickaxeExpiredAbilityTitle
-import io.github.chindeaone.collectiontracker.config.showPickaxeReadyAbilityTitle
 import io.github.chindeaone.collectiontracker.utils.StringUtils
 import io.github.chindeaone.collectiontracker.utils.ability.AbilityUtils
 import io.github.chindeaone.collectiontracker.utils.hotx.HotmData
 import io.github.chindeaone.collectiontracker.utils.render.RenderUtils.renderCooldownBar
 import io.github.chindeaone.collectiontracker.utils.render.RenderUtils.renderCooldownCircle
-import io.github.chindeaone.collectiontracker.utils.render.RenderUtils.showTitle
 import io.github.chindeaone.collectiontracker.utils.world.IslandTracker
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.network.chat.Component
 
 class PickaxeAbilityOverlay : AbstractOverlay() {
     private var cachedLines: List<String> = emptyList()
-
-    private var expiredTitleShown = true
-    private var readyTitleShown = true
 
     override val overlayLabel: String = "Pickaxe Ability"
 
@@ -69,28 +62,6 @@ class PickaxeAbilityOverlay : AbstractOverlay() {
         val abilityName = ability.abilityName
         val cooldown = AbilityUtils.finalPickaxeCooldown
         val duration = AbilityUtils.finalPickaxeDuration
-
-        if (duration > 0) {
-            expiredTitleShown = false
-            readyTitleShown = false
-        }
-
-        if (duration == 0.0) {
-            if (showPickaxeExpiredAbilityTitle && !expiredTitleShown && cooldown > 0 && (abilityName != "Pickobulus")) {
-                val titleExpired = "§6[§3§kd§6] §b§l$abilityName §cExpired! §6[§3§kd§6]"
-                showTitle(Component.literal(titleExpired))
-                expiredTitleShown = true
-            }
-            if (cooldown <= 0) {
-                if (showPickaxeReadyAbilityTitle && !readyTitleShown) {
-                    val titleReady = "§6[§3§kd§6] §b§l$abilityName §6[§3§kd§6]"
-                    showTitle(Component.literal(titleReady))
-                    readyTitleShown = true
-                }
-            } else {
-                readyTitleShown = false
-            }
-        }
 
         val status = when {
             !abilityCooldownOnly && duration > 0 -> "§a" + StringUtils.formatTimeInSeconds(duration)
