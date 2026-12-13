@@ -4,6 +4,7 @@ import io.github.chindeaone.collectiontracker.ModLoader
 import io.github.chindeaone.collectiontracker.config.coleweightRankingInChat
 import io.github.chindeaone.collectiontracker.config.displayAxeAbility
 import io.github.chindeaone.collectiontracker.config.displayPickaxeAbility
+import io.github.chindeaone.collectiontracker.config.enableBlockEfficiency
 import io.github.chindeaone.collectiontracker.config.enableCommissionsOverlay
 import io.github.chindeaone.collectiontracker.config.enableDeployable
 import io.github.chindeaone.collectiontracker.config.enableForagingStatsOverlay
@@ -63,7 +64,9 @@ object TabData {
             !enableMineshaftSpawnRoutes &&
             !enableDeployable &&
             !coleweightRankingInChat &&
-            !farmingweightRankingInChat) return
+            !farmingweightRankingInChat &&
+            !enableBlockEfficiency
+        ) return
 
         val newTab = readTab() ?: return
         if (newTab.isEmpty()) return
