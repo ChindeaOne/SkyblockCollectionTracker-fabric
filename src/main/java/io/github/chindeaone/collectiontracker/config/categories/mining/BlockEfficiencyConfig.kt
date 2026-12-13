@@ -1,0 +1,82 @@
+package io.github.chindeaone.collectiontracker.config.categories.mining
+
+import com.google.gson.annotations.Expose
+import io.github.chindeaone.collectiontracker.config.core.Position
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
+import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
+import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
+import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+
+class BlockEfficiencyConfig {
+    @Expose
+    @ConfigOption(
+        name = "Enable Overlay",
+        desc = "Toggles an overlay to show your block efficiency while mining."
+    )
+    @ConfigEditorBoolean
+    var enableBlockEfficiency: Boolean = false
+
+    @Expose
+    @ConfigOption(
+        name = "Decimal Precision",
+        desc = "Adjust the number of decimal places shown in the overlay."
+    )
+    @ConfigEditorSlider(minValue = 0f, maxValue = 3f, minStep = 1f)
+    var blockEfficiencyPrecision: Float = 1f
+
+    @Expose
+    @ConfigOption(
+        name = "Idle Time Threshold",
+        desc = "How much time (in seconds) of inactivity before the overlay resets the efficiency calculation."
+    )
+    @ConfigEditorSlider(minValue = 0f, maxValue = 60f, minStep = 1f)
+    var blockEfficiencyIdleTimeThreshold: Float = 30f
+
+    @Expose
+    @ConfigOption(
+        name = "Update Interval",
+        desc = "How often (in ticks) the overlay updates the efficiency calculation.\n§eNote: 20 ticks = 1 second."
+    )
+    @ConfigEditorSlider(minValue = 1f, maxValue = 100f, minStep = 1f)
+    var blockEfficiencyUpdateInterval: Float = 20f
+
+    @Expose
+    @ConfigOption(
+        name = "Adapt to Collection Tracking",
+        desc = "When tracking one or more collections, track block efficiency only for blocks that contribute to those collections."
+    )
+    @ConfigEditorBoolean
+    var blockEfficiencyCollectionTrackingOnly: Boolean = false
+
+    @Expose
+    @ConfigOption(
+        name = "Customize Tracked Blocks",
+        desc = "Allows you to customize which block types are tracked for efficiency.\n§eNote: If disabled, all blocks will be tracked."
+    )
+    @ConfigEditorBoolean
+    var blockEfficiencyCustomBlocks: Boolean = false
+
+    enum class BlockType(private val text: String) {
+        BLOCKS("§9Blocks"),
+        DWARVEN_METALS("§aDwarven Metals"),
+        ORES("§6Ores"),
+        GEMSTONES("§dGemstones");
+
+        override fun toString(): String = text
+    }
+
+    @Expose
+    @ConfigOption(name = "Block Type", desc = "Select what block types are accounted for efficiency tracking by adding/removing from the list below.")
+    @ConfigEditorDraggableList
+    val blockTypes = mutableListOf(
+        BlockType.BLOCKS,
+        BlockType.DWARVEN_METALS,
+        BlockType.ORES,
+        BlockType.GEMSTONES
+    )
+
+    @Expose
+    @ConfigLink(owner = BlockEfficiencyConfig::class, field = "enableBlockEfficiency")
+    var blockEfficiencyPosition: Position = Position(400, 150)
+}

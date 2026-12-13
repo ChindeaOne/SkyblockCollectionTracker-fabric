@@ -18,6 +18,9 @@ object MiningStatsParser {
     var lastDisplayedSpecificFortune = ""
     var lastDisplayedSpecificFortuneValue = 0
 
+    var currentMiningSpeed: Int = 0
+    var miningSpeedUpdatedTick: Long = 0L
+
     private var cachedLines: List<String> = emptyList()
     private val NON_DIGIT = Regex("[^0-9]+")
 
@@ -33,13 +36,16 @@ object MiningStatsParser {
         cachedLines = emptyList()
         lastDisplayedSpecificFortuneValue = 0
         lastDisplayedSpecificFortune = ""
+
+        currentMiningSpeed = 0
+        miningSpeedUpdatedTick = 0L
     }
 
     private fun parse(raw: List<String>): List<String> {
         val formatted = mutableListOf<String>()
         if (raw.isEmpty()) return formatted
 
-        if (enableMiningStatsOverlay && miningStatsOverlayInMiningIslandsOnly&& !IslandTracker.isMiningIsland()) {
+        if (enableMiningStatsOverlay && miningStatsOverlayInMiningIslandsOnly && !IslandTracker.isMiningIsland()) {
             return formatted
         }
 
@@ -135,6 +141,11 @@ object MiningStatsParser {
         }
 
         ctx.speed.value = total.toString()
+
+        if (total != currentMiningSpeed) {
+            currentMiningSpeed = total
+            miningSpeedUpdatedTick = ModLoader.clientTicks
+        }
     }
 
     private fun extractMiningSpeed(line: String): Int {
@@ -151,9 +162,7 @@ object MiningStatsParser {
     }
 }
 
-private class MiningContext(
-    val blockType: String,
-) {
+private class MiningContext(val blockType: String) {
     val island: String? = IslandTracker.currentMiningIsland
     val isGemstone: Boolean = "gemstones" == blockType
     val allowedIslands: Set<String>? = MiningMapping.miningBlocksPerArea[blockType]
@@ -164,7 +173,7 @@ private class MiningContext(
 
     val specificFortuneName = when (blockType) {
         "dwarven_metals" -> "Dwarven Metal Fortune"
-        "pure_ores", "ores" -> "Ore Fortune"
+        "ores" -> "Ore Fortune"
         "gemstones" -> "Gemstone Fortune"
         "blocks" -> "Block Fortune"
         else -> ""
@@ -186,7 +195,7 @@ private class MiningContext(
     fun getFortuneColor(): String {
         return when (blockType) {
             "dwarven_metals" -> "§a" // Green
-            "pure_ores", "ores" -> "§e" // Yellow
+            "ores" -> "§e" // Yellow
             "gemstones" -> "§d" // Light Purple
             "blocks" -> "§8" // Dark Gray
             else -> "§a" // default

@@ -28,6 +28,7 @@ import io.github.chindeaone.collectiontracker.utils.render.CustomPipelines
 import io.github.chindeaone.collectiontracker.utils.world.DwarvenHeatmap
 import io.github.chindeaone.collectiontracker.utils.world.PrecisionMining
 import io.github.chindeaone.collectiontracker.utils.render.WorldRenderer
+import io.github.chindeaone.collectiontracker.utils.world.BlockEfficiencyUtils
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
@@ -177,6 +178,7 @@ object ModLoader: ModInitializer {
             ForagingStatsParser.onClientTick()
             TimeNotifierUtils.onClientTick()
             AbilityUtils.onClientTick()
+            BlockEfficiencyUtils.onClientTick(clientTicks)
         }
     }
 }

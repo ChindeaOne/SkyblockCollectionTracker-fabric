@@ -30,6 +30,7 @@ import io.github.chindeaone.collectiontracker.updater.ModrinthData
 import io.github.chindeaone.collectiontracker.utils.ServerUtils.serverStatus
 import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
 import io.github.chindeaone.collectiontracker.utils.parser.ConsumableParser
+import io.github.chindeaone.collectiontracker.utils.world.BlockEfficiencyUtils
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 
@@ -52,6 +53,8 @@ object Hypixel {
         if (MultiTrackingHandler.isMultiTracking) MultiTrackingHandler.pauseMultiTracking()
         if (SkillTrackingHandler.isTracking) SkillTrackingHandler.pauseTracking()
         if (ColeweightTrackingHandler.isTracking) ColeweightTrackingHandler.pauseTracking()
+
+        BlockEfficiencyUtils.reset()
     }
 
     private fun checkMinecraftServer() {
@@ -202,5 +205,7 @@ object Hypixel {
 
         // save consumable times
         ConsumableParser.pauseDurations()
+
+        BlockEfficiencyUtils.reset()
     }
 }

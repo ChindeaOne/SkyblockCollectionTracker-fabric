@@ -53,7 +53,8 @@ object OverlayManager {
             StopwatchOverlay(),
             ColeweightOverlay(),
             CollectionMilestoneOverlay(),
-            SkillMilestoneOverlay()
+            SkillMilestoneOverlay(),
+            BlockEfficiencyOverlay()
         ).forEach { add(it) }
     }
 

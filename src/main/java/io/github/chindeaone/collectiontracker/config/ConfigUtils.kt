@@ -28,6 +28,7 @@ import io.github.chindeaone.collectiontracker.config.categories.foraging.Lottery
 import io.github.chindeaone.collectiontracker.config.categories.milestones.CollectionMilestonesConfig
 import io.github.chindeaone.collectiontracker.config.categories.milestones.Milestone
 import io.github.chindeaone.collectiontracker.config.categories.milestones.SkillMilestonesConfig
+import io.github.chindeaone.collectiontracker.config.categories.mining.BlockEfficiencyConfig
 import io.github.chindeaone.collectiontracker.config.categories.mining.hotm.HotmConfig
 import io.github.chindeaone.collectiontracker.config.categories.mining.KeybindConfig
 import io.github.chindeaone.collectiontracker.config.categories.mining.LanternDeployableConfig
@@ -82,6 +83,7 @@ val coleweightStopwatchPosition: Position get() = modConfig.mining.coleweightCon
 val coleweightTrackerPosition: Position get() = modConfig.mining.coleweightConfig.coleweightTrackerPosition
 val collectionMilestonesPosition: Position get() = modConfig.tracking.milestonesConfig.collectionMilestonesConfig.collectionMilestonesPosition
 val skillMilestonesPosition: Position get() = modConfig.tracking.milestonesConfig.skillMilestonesConfig.skillMilestonesPosition
+val blockEfficiencyPosition: Position get() = modConfig.mining.blockEfficiencyConfig.blockEfficiencyPosition
 
 // About Config Accessor
 val aboutConfig: About get() = modConfig.about
@@ -159,6 +161,16 @@ val skyMallConfig: SkyMallConfig get() = hotmConfig.skyMallConfig
 val enableSkyMall: Boolean get() = skyMallConfig.enableSkyMall
 val skyMallInMiningIslandsOnly: Boolean get() = skyMallConfig.skyMallInMiningIslandsOnly
 val disableSkyMallChatMessages: Boolean get() = skyMallConfig.disableSkyMallChatMessages
+
+// Block Efficiency Config Accessors
+val blockEfficiencyConfig: BlockEfficiencyConfig get() = miningConfig.blockEfficiencyConfig
+val enableBlockEfficiency: Boolean get() = blockEfficiencyConfig.enableBlockEfficiency
+val blockEfficiencyPrecision: Float get() = blockEfficiencyConfig.blockEfficiencyPrecision
+val blockEfficiencyIdleTimeThreshold: Float get() = blockEfficiencyConfig.blockEfficiencyIdleTimeThreshold
+val blockEfficiencyUpdateInterval: Float get() = blockEfficiencyConfig.blockEfficiencyUpdateInterval
+val blockEfficiencyCollectionTrackingOnly: Boolean get() = blockEfficiencyConfig.blockEfficiencyCollectionTrackingOnly
+val blockEfficiencyCustomBlocks: Boolean get() = blockEfficiencyConfig.blockEfficiencyCustomBlocks
+val blockTypes: List<BlockEfficiencyConfig.BlockType> get() = blockEfficiencyConfig.blockTypes
 
 // Coleweight Config Accessors
 val coleweightConfig: ColeweightConfig get() = miningConfig.coleweightConfig
@@ -603,6 +615,19 @@ object ConfigHelper {
     fun toggleLanternDeployableOutOfRangeWarning(): Boolean {
         lanternDeployableConfig.deployableOutOfRangeWarning = !deployableOutOfRangeWarning
         return lanternDeployableConfig.deployableOutOfRangeWarning
+    }
+
+    fun toggleBlockEfficiency(): Boolean {
+        blockEfficiencyConfig.enableBlockEfficiency = !enableBlockEfficiency
+        return enableBlockEfficiency
+    }
+    fun toggleBlockEfficiencyCollectionTrackingOnly(): Boolean {
+        blockEfficiencyConfig.blockEfficiencyCollectionTrackingOnly = !blockEfficiencyCollectionTrackingOnly
+        return blockEfficiencyCollectionTrackingOnly
+    }
+    fun toggleBlockEfficiencyCustomBlocks(): Boolean {
+        blockEfficiencyConfig.blockEfficiencyCustomBlocks = !blockEfficiencyCustomBlocks
+        return blockEfficiencyCustomBlocks
     }
 
     fun setConsumableDuration(buff: Consumables, duration: Long) {

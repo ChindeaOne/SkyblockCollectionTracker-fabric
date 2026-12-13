@@ -12,7 +12,8 @@
     "chroma.GlyphTypesMixin",
     "AbstractContainerMenuMixin",
     "EntityRendererMixin",
-    "AvatarRenderMixin"
+    "AvatarRenderMixin",
+    "MultiPlayerGameModeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

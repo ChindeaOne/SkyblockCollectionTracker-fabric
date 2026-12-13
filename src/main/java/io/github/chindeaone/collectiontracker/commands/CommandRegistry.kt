@@ -28,6 +28,7 @@ import io.github.chindeaone.collectiontracker.utils.NumbersUtils
 import io.github.chindeaone.collectiontracker.utils.ServerUtils
 import io.github.chindeaone.collectiontracker.utils.chat.TimeNotifierUtils
 import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
+import io.github.chindeaone.collectiontracker.utils.world.BlockEfficiencyUtils
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
@@ -848,6 +849,17 @@ object CommandRegistry {
                 1
             }
         )
+
+        // sct blockEfficiencyReset -> resets block efficiency tracker
+        .then(ClientCommands.literal("blockEfficiencyReset")
+            .executes {
+                if (!canUseCommand()) return@executes 0
+
+                BlockEfficiencyUtils.reset()
+                ChatUtils.sendMessage("§aBlock efficiency tracker has been reset.")
+                1
+            }
+        )
     }
 
     private val TRACKING_SUGGESTIONS: SuggestionProvider<FabricClientCommandSource> = { _, builder ->
@@ -856,8 +868,8 @@ object CommandRegistry {
 
     private val COLLECTION_SUGGESTIONS: SuggestionProvider<FabricClientCommandSource> = { _, builder ->
         val arg = builder.remaining.lowercase()
-        var prefix = ""
-        var lastWord = ""
+        var prefix: String
+        var lastWord: String
 
         if (arg.isEmpty()) {
             // no input, suggest collections

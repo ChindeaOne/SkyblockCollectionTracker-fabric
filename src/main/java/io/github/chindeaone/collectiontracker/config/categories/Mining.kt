@@ -2,6 +2,7 @@ package io.github.chindeaone.collectiontracker.config.categories
 
 import com.google.gson.annotations.Expose
 import io.github.chindeaone.collectiontracker.config.categories.coleweight.ColeweightConfig
+import io.github.chindeaone.collectiontracker.config.categories.mining.BlockEfficiencyConfig
 import io.github.chindeaone.collectiontracker.config.categories.mining.hotm.HotmConfig
 import io.github.chindeaone.collectiontracker.config.categories.mining.LanternDeployableConfig
 import io.github.chindeaone.collectiontracker.config.categories.mining.ConsumableConfig
@@ -46,4 +47,9 @@ class Mining {
     @ConfigOption(name = "Mining Consumable", desc = "")
     @Accordion
     var consumableConfig: ConsumableConfig = ConsumableConfig()
+
+    @Expose
+    @ConfigOption(name = "Block Efficiency", desc = "")
+    @Accordion
+    var blockEfficiencyConfig: BlockEfficiencyConfig = BlockEfficiencyConfig()
 }

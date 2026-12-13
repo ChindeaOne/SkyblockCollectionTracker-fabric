@@ -382,6 +382,30 @@ object ConfigCommandRegistry {
                             1
                         }
                 )
+                .then(
+                    ClientCommands.literal("blockEfficiency")
+                        .executes {
+                            val enabled = ConfigHelper.toggleBlockEfficiency()
+                            ChatUtils.sendMessage("§eBlock efficiency overlay " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
+                .then(
+                    ClientCommands.literal("blockEfficiencyCollectionTrackingOnly")
+                        .executes {
+                            val enabled = ConfigHelper.toggleBlockEfficiencyCollectionTrackingOnly()
+                            ChatUtils.sendMessage("§eBlock efficiency collection tracking only " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
+                .then(
+                    ClientCommands.literal("blockEfficiencyCustomBlocks")
+                        .executes {
+                            val enabled = ConfigHelper.toggleBlockEfficiencyCustomBlocks()
+                            ChatUtils.sendMessage("§eBlock efficiency custom tracked blocks " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
         )
 
         dispatcher.register(sct)

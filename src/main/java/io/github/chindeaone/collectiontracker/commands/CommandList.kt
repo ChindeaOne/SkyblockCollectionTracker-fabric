@@ -150,7 +150,10 @@ object CommandList {
             CommandEntry("/sct toggle stopwatchNotifier", "Toggles the stopwatch party notifier."),
             CommandEntry("/sct toggle lanternDeployable", "Toggles the lantern deployable overlay."),
             CommandEntry("/sct toggle lanternDeployableTitle", "Toggles the lantern deployable title notification."),
-            CommandEntry("/sct toggle lanternDeployableOutOfRangeWarning", "Toggles the lantern deployable out of range warning.")
+            CommandEntry("/sct toggle lanternDeployableOutOfRangeWarning", "Toggles the lantern deployable out of range warning."),
+            CommandEntry("/sct toggle blockEfficiency", "Toggles the block efficiency overlay."),
+            CommandEntry("/sct toggle blockEfficiencyCollectionTrackingOnly", "Toggles block efficiency collection tracking only."),
+            CommandEntry("/sct toggle blockEfficiencyCustomBlocks", "Toggles the block efficiency custom tracked blocks.")
         )
 
         val totalConfigPages = 1.coerceAtLeast(ceil(configToggleCommands.size / PAGE_SIZE.toDouble()).toInt())
