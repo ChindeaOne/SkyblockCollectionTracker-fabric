@@ -3,6 +3,7 @@ package io.github.chindeaone.collectiontracker.utils.world
 import io.github.chindeaone.collectiontracker.tracker.collection.TrackingHandler
 import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiTrackingHandler
 import io.github.chindeaone.collectiontracker.utils.ability.AbilityUtils
+import io.github.chindeaone.collectiontracker.utils.tab.CommissionWidget
 
 import io.github.chindeaone.collectiontracker.utils.tab.TabWidget
 
@@ -80,6 +81,7 @@ object IslandTracker {
                 AbilityUtils.resetPickaxeAbilities()
                 wasReset = true
             }
+            CommissionWidget.onMineshaftEnter()
         } else {
             wasReset = false
         }

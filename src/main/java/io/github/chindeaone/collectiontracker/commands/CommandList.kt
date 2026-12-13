@@ -153,7 +153,8 @@ object CommandList {
             CommandEntry("/sct toggle lanternDeployableOutOfRangeWarning", "Toggles the lantern deployable out of range warning."),
             CommandEntry("/sct toggle blockEfficiency", "Toggles the block efficiency overlay."),
             CommandEntry("/sct toggle blockEfficiencyCollectionTrackingOnly", "Toggles block efficiency collection tracking only."),
-            CommandEntry("/sct toggle blockEfficiencyCustomBlocks", "Toggles the block efficiency custom tracked blocks.")
+            CommandEntry("/sct toggle blockEfficiencyCustomBlocks", "Toggles the block efficiency custom tracked blocks."),
+            CommandEntry("/sct toggle mineshaftCommissionAlert", "Toggles the mineshaft commission alert for Maniac Slayer and Corpse Looter commissions.")
         )
 
         val totalConfigPages = 1.coerceAtLeast(ceil(configToggleCommands.size / PAGE_SIZE.toDouble()).toInt())

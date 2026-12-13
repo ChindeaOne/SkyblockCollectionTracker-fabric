@@ -406,6 +406,14 @@ object ConfigCommandRegistry {
                             1
                         }
                 )
+                .then(
+                    ClientCommands.literal("mineshaftCommissionAlert")
+                        .executes {
+                            val enabled = ConfigHelper.toggleMineshaftCommissionAlert()
+                            ChatUtils.sendMessage("§eMineshaft commission alert " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
         )
 
         dispatcher.register(sct)

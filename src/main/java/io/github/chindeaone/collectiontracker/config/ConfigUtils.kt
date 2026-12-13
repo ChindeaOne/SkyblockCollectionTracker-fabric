@@ -109,6 +109,7 @@ val newCommissionTitle: Boolean get() = commissionsConfig.newCommissionTitle
 val enableCommissionsTracking: Boolean get() = commissionsConfig.enableCommissionsTracking
 val keybindConfig: KeybindConfig get() = commissionsConfig.keybindConfig
 val enableCommissionsKeybinds: Boolean get() = keybindConfig.enableCommissionsKeybinds
+val mineshaftCommissionAlert: Boolean get() = commissionsConfig.mineshaftCommissionAlert
 
 // Deployable Config Accessors
 val lanternDeployableConfig: LanternDeployableConfig get() = miningConfig.lanternDeployableConfig
@@ -621,13 +622,20 @@ object ConfigHelper {
         blockEfficiencyConfig.enableBlockEfficiency = !enableBlockEfficiency
         return enableBlockEfficiency
     }
+
     fun toggleBlockEfficiencyCollectionTrackingOnly(): Boolean {
         blockEfficiencyConfig.blockEfficiencyCollectionTrackingOnly = !blockEfficiencyCollectionTrackingOnly
         return blockEfficiencyCollectionTrackingOnly
     }
+
     fun toggleBlockEfficiencyCustomBlocks(): Boolean {
         blockEfficiencyConfig.blockEfficiencyCustomBlocks = !blockEfficiencyCustomBlocks
         return blockEfficiencyCustomBlocks
+    }
+
+    fun toggleMineshaftCommissionAlert(): Boolean {
+        commissionsConfig.mineshaftCommissionAlert = !mineshaftCommissionAlert
+        return mineshaftCommissionAlert
     }
 
     fun setConsumableDuration(buff: Consumables, duration: Long) {

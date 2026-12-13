@@ -14,6 +14,7 @@ import io.github.chindeaone.collectiontracker.config.enableMineshaftSpawnRoutes
 import io.github.chindeaone.collectiontracker.config.enableMiningStatsOverlay
 import io.github.chindeaone.collectiontracker.config.enableSkyMall
 import io.github.chindeaone.collectiontracker.config.farmingweightRankingInChat
+import io.github.chindeaone.collectiontracker.config.mineshaftCommissionAlert
 import io.github.chindeaone.collectiontracker.utils.EpochMark
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
 import io.github.chindeaone.collectiontracker.utils.StringUtils.removeColor
@@ -65,7 +66,8 @@ object TabData {
             !enableDeployable &&
             !coleweightRankingInChat &&
             !farmingweightRankingInChat &&
-            !enableBlockEfficiency
+            !enableBlockEfficiency &&
+            !mineshaftCommissionAlert
         ) return
 
         val newTab = readTab() ?: return

@@ -2,6 +2,7 @@ package io.github.chindeaone.collectiontracker.utils.tab
 
 import io.github.chindeaone.collectiontracker.config.completionTitle
 import io.github.chindeaone.collectiontracker.config.enableCommissionsOverlay
+import io.github.chindeaone.collectiontracker.config.mineshaftCommissionAlert
 import io.github.chindeaone.collectiontracker.config.newCommissionTitle
 import io.github.chindeaone.collectiontracker.utils.Colors
 import io.github.chindeaone.collectiontracker.utils.parser.CommissionParser
@@ -15,6 +16,8 @@ import kotlin.time.Duration.Companion.milliseconds
 object CommissionWidget {
     var commissions: MutableList<ActiveCommission> = mutableListOf()
     private var ignoredStates = mutableListOf<List<ActiveCommission>>()
+
+    private val MINESHAFT_ALERT_COMMISSIONS = setOf("maniac slayer", "corpse looter") // i'm lazy to look at my own overlay ok
 
     fun updateCommission(index: Int, newValue: String) {
         val updated = CommissionParser.parseCommission(newValue) ?: return
@@ -64,9 +67,7 @@ object CommissionWidget {
             return
         }
 
-        if (ContainerParser.isCommissionMenuOpen) {
-            return
-        }
+        if (ContainerParser.isCommissionMenuOpen) return
 
         if (!IslandTracker.currentMiningIsland.let { it.equals("Dwarven Mines") || it.equals("Crystal Hollows") || it.equals("Mineshaft") }) {
             // not in an area with commissions
@@ -88,5 +89,24 @@ object CommissionWidget {
         }
 
         commissions = parsed.toMutableList()
+    }
+
+    fun onMineshaftEnter() {
+        if (!mineshaftCommissionAlert) return
+
+        val raw = TabData.parseWidgetData(TabWidget.COMMISSIONS.lines) ?: return
+
+        val active = raw.mapNotNull(CommissionParser::parseCommission)
+            .filter { !it.completed && it.type.key in MINESHAFT_ALERT_COMMISSIONS }
+
+        if (active.isEmpty()) return
+
+        active.forEach { commission ->
+            val titleComponent = Component.empty().append(
+                Component.literal(commission.type.name).withColor(commission.type.color ?: Colors.AQUA.color)
+            )
+
+            RenderUtils.showTitle(titleComponent, 1500.milliseconds)
+        }
     }
 }
