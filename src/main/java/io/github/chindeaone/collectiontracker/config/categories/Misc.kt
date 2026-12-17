@@ -70,6 +70,14 @@ class Misc {
 
     @Expose
     @ConfigOption(
+        name = "Ability Confirm Window",
+        desc = "Set how long (in seconds) to wait for the server to confirm an ability was used before rolling it back.\n§eNote: scales automatically with server TPS/lag."
+    )
+    @ConfigEditorSlider(minValue = 0.5f, maxValue = 5.0f, minStep = 0.1f)
+    var abilityConfirmWindow: Float = 1.0f
+
+    @Expose
+    @ConfigOption(
         name = "Timer Title",
         desc = "Show a title when the timer ends."
     )

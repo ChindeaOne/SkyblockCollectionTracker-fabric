@@ -13,7 +13,8 @@
     "AbstractContainerMenuMixin",
     "EntityRendererMixin",
     "AvatarRenderMixin",
-    "MultiPlayerGameModeMixin"
+    "MultiPlayerGameModeMixin",
+    "ClientCommonPacketListenerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

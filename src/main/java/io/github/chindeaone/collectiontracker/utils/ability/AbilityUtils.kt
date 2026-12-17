@@ -5,7 +5,10 @@ import io.github.chindeaone.collectiontracker.config.cotfLevel
 import io.github.chindeaone.collectiontracker.config.cotmLevel
 import io.github.chindeaone.collectiontracker.config.showPickaxeExpiredAbilityTitle
 import io.github.chindeaone.collectiontracker.config.showPickaxeReadyAbilityTitle
+import io.github.chindeaone.collectiontracker.config.abilityConfirmWindow
+import io.github.chindeaone.collectiontracker.utils.EpochMark
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
+import io.github.chindeaone.collectiontracker.utils.TpsUtils
 import io.github.chindeaone.collectiontracker.utils.hotx.HotfData
 import io.github.chindeaone.collectiontracker.utils.hotx.HotmData
 import io.github.chindeaone.collectiontracker.utils.inventory.ItemUtils
@@ -49,6 +52,18 @@ object AbilityUtils {
         PERFECTLY_CUT(0.10)
     }
 
+    private class PendingConfirmation(
+        val useTime: EpochMark,
+        val confirmUntil: EpochMark,
+        val snap: AbilitySnapshot? = null,
+        var rolledBack: Boolean = false
+    )
+
+    private var pendingPickaxeConfirmation: PendingConfirmation? = null
+    private var pendingAxeConfirmation: PendingConfirmation? = null
+    private var lastPickaxeUseTime: EpochMark? = null
+    private var lastAxeUseTime: EpochMark? = null
+
     val pickaxeState = AbilityState()
     val axeState = AbilityState()
 
@@ -62,8 +77,6 @@ object AbilityUtils {
     val maxAxeDuration: Duration get() = axeState.maxDuration
 
     private var lastTooltips: List<String> = emptyList()
-
-    private var pendingPickaxeSnap: AbilitySnapshot? = null
 
     private var expiredTitleShown = true
     private var readyTitleShown = true
@@ -108,6 +121,7 @@ object AbilityUtils {
 
     fun onClientTick() {
         updateAbilityTitles()
+        sweepPendingConfirmations()
 
         // only for MSB
         if (!pickaxeState.isActive || HotmData.currentPickaxeAbility != Ability.MINING_SPEED_BOOST) return
@@ -168,11 +182,13 @@ object AbilityUtils {
     fun onItemUse(snap: AbilitySnapshot?) {
         if (snap == null) return
 
+        val now = EpochMark.now()
         if (snap.isPickaxe && pickaxeState.isReady) {
-            pendingPickaxeSnap = snap
             triggerPickaxeAbility(snap)
+            pendingPickaxeConfirmation = PendingConfirmation(now, now + confirmWindow(), snap)
         } else if (snap.isAxe && axeState.isReady) {
             triggerAxeAbility()
+            pendingAxeConfirmation = PendingConfirmation(now, now + confirmWindow())
         }
     }
 
@@ -205,14 +221,9 @@ object AbilityUtils {
 
                     when (fallbackType) {
                         FallbackType.READY -> {
-                            if (pickaxeState.recentlyUsed) {
-                                pickaxeState.clearUsed()
-                                return
-                            }
-
-                            if (!pickaxeState.isReady) {
-                                pickaxeState.reset()
-                            }
+                            val lastUse = lastPickaxeUseTime
+                            if (lastUse != null && lastUse.timePassedSince() <= confirmWindow()) return
+                            if (!pickaxeState.isReady) pickaxeState.reset()
                         }
 
                         FallbackType.EXPIRED -> {
@@ -222,13 +233,22 @@ object AbilityUtils {
                         }
 
                         FallbackType.USED -> {
-                            pickaxeState.markUsed()
+                            val now = EpochMark.now()
 
-                            if (!pickaxeState.isActive && !pickaxeState.isReady) {
-                                val snap = pendingPickaxeSnap ?: return
-
+                            val pending = pendingPickaxeConfirmation
+                            if (pending != null) {
+                                pendingPickaxeConfirmation = null
+                                if (!pending.rolledBack) {
+                                    lastPickaxeUseTime = now
+                                } else {
+                                    val snap = pending.snap ?: return
+                                    triggerPickaxeAbility(snap, start = pending.useTime)
+                                    lastPickaxeUseTime = pending.useTime
+                                }
+                            } else if (!pickaxeState.isActive && !pickaxeState.isReady) {
+                                val snap = parseCurrentPickaxeSnapshot() ?: return
                                 triggerPickaxeAbility(snap, forced = true)
-                                pendingPickaxeSnap = null
+                                lastPickaxeUseTime = now
                             }
                         }
 
@@ -243,14 +263,9 @@ object AbilityUtils {
 
                     when (fallbackType) {
                         FallbackType.READY -> {
-                            if (axeState.recentlyUsed) {
-                                axeState.clearUsed()
-                                return
-                            }
-
-                            if (!axeState.isReady) {
-                                axeState.reset()
-                            }
+                            val lastUse = lastAxeUseTime
+                            if (lastUse != null && lastUse.timePassedSince() <= confirmWindow()) return
+                            if (!axeState.isReady) axeState.reset()
                         }
 
                         FallbackType.EXPIRED -> {
@@ -260,10 +275,20 @@ object AbilityUtils {
                         }
 
                         FallbackType.USED -> {
-                            axeState.markUsed()
+                            val now = EpochMark.now()
 
-                            if (!axeState.isActive && !axeState.isReady) {
+                            val pending = pendingAxeConfirmation
+                            if (pending != null) {
+                                pendingAxeConfirmation = null
+                                if (!pending.rolledBack) {
+                                    lastAxeUseTime = now
+                                } else {
+                                    triggerAxeAbility(forced = true)
+                                    lastAxeUseTime = pending.useTime
+                                }
+                            } else if (!axeState.isActive && !axeState.isReady) {
                                 triggerAxeAbility(forced = true)
+                                lastAxeUseTime = now
                             }
                         }
 
@@ -276,7 +301,7 @@ object AbilityUtils {
         }
     }
 
-    fun triggerPickaxeAbility(snap: AbilitySnapshot, forced: Boolean = false) {
+    fun triggerPickaxeAbility(snap: AbilitySnapshot, forced: Boolean = false, start: EpochMark? = null) {
         if (!forced && !pickaxeState.isReady) return
 
         val ability = HotmData.currentPickaxeAbility
@@ -287,10 +312,11 @@ object AbilityUtils {
         val finalCooldown = calculatePickaxeAbilityReduction(baseCooldown, snap)
         val duration = ability.getDuration(effectiveLevel)
 
-        pickaxeState.start(duration, finalCooldown)
+        if (start != null) pickaxeState.start(duration, finalCooldown, start)
+        else pickaxeState.start(duration, finalCooldown)
     }
 
-    fun triggerAxeAbility(forced: Boolean = false) {
+    fun triggerAxeAbility(forced: Boolean = false, start: EpochMark? = null) {
         if (!forced && !axeState.isReady) return
 
         val ability = HotfData.currentAxeAbility
@@ -300,13 +326,46 @@ object AbilityUtils {
         val cooldown = ability.getCooldown(effectiveLevel)
         val duration = ability.getDuration(effectiveLevel)
 
-        axeState.start(duration, cooldown)
+        if (start != null) axeState.start(duration, cooldown, start)
+        else axeState.start(duration, cooldown)
     }
 
     fun syncCooldown(type: String, ability: Ability, timeSeconds: Int) {
         when (type) {
             "Pickaxe" -> if (ability != Ability.PICKOBULUS) pickaxeState.syncCooldown(timeSeconds)
             "Axe" -> axeState.syncCooldown(timeSeconds)
+        }
+    }
+
+    private fun confirmWindow(): Duration {
+        val base = abilityConfirmWindow.toDouble()
+        if (TpsUtils.isStalled) return base.seconds
+        val factor = TpsUtils.lagFactor.coerceIn(1.0, 5.0)
+        return (base * factor).seconds
+    }
+
+    private fun parseCurrentPickaxeSnapshot(): AbilitySnapshot? {
+        val stack = MinecraftUtils.player?.mainHandItem ?: return null
+        if (stack.isEmpty) return null
+        val snap = AbilityItemParser.parse(ItemUtils.getTooltipLines(stack, true)) ?: return null
+        return snap.takeIf { it.isPickaxe }
+    }
+
+    private fun sweepPendingConfirmations() {
+        val now = EpochMark.now()
+
+        pendingPickaxeConfirmation?.let { p ->
+            when {
+                !p.rolledBack && now > p.confirmUntil -> { pickaxeState.rollback(); p.rolledBack = true }
+                p.rolledBack && now > p.confirmUntil + 2.seconds -> pendingPickaxeConfirmation = null
+            }
+        }
+
+        pendingAxeConfirmation?.let { p ->
+            when {
+                !p.rolledBack && now > p.confirmUntil -> { axeState.rollback(); p.rolledBack = true }
+                p.rolledBack && now > p.confirmUntil + 2.seconds -> pendingAxeConfirmation = null
+            }
         }
     }
 

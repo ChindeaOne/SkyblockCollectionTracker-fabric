@@ -24,8 +24,6 @@ class AbilityState {
     private var cooldownEndTimestamp: EpochMark? = null
     private var cooldownInitialLag: Duration = Duration.ZERO
 
-    private var pendingUseUntil: EpochMark? = null
-
     val remainingDuration: Duration
         get() {
             val timestamp = durationEndTimestamp ?: return Duration.ZERO
@@ -56,30 +54,27 @@ class AbilityState {
     val isActive: Boolean
         get() = remainingDuration > Duration.ZERO
 
-    val recentlyUsed: Boolean
-        get() = pendingUseUntil?.timePassedSince()?.let { it < 2.seconds } == true
-
-    fun markUsed() {
-        pendingUseUntil = 2.seconds.fromNow()
-    }
-
-    fun clearUsed() {
-        pendingUseUntil = null
-    }
-
-    fun start(duration: Duration, cooldown: Duration) {
+    fun start(duration: Duration, cooldown: Duration, start: EpochMark = EpochMark.now()) {
         maxDuration = duration
         maxCooldown = cooldown
 
-        val now = EpochMark.now()
-
-        durationStartTimestamp = now
-        durationEndTimestamp = duration.fromNow()
+        durationStartTimestamp = start
+        durationEndTimestamp = start + duration
         durationInitialLag = ServerTickUtils.totalLagAdjustment
 
-        cooldownStartTimestamp = now
-        cooldownEndTimestamp = cooldown.fromNow()
+        cooldownStartTimestamp = start
+        cooldownEndTimestamp = start + cooldown
         cooldownInitialLag = ServerTickUtils.totalLagAdjustment
+    }
+
+    fun rollback() {
+        durationStartTimestamp = null
+        durationEndTimestamp = null
+        durationInitialLag = Duration.ZERO
+
+        cooldownStartTimestamp = null
+        cooldownEndTimestamp = null
+        cooldownInitialLag = Duration.ZERO
     }
 
     fun updateDuration(newDuration: Duration) {
@@ -120,7 +115,5 @@ class AbilityState {
 
         maxDuration = Duration.ZERO
         maxCooldown = Duration.ZERO
-
-        clearUsed()
     }
 }

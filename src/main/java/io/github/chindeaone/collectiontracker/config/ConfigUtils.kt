@@ -298,6 +298,7 @@ val titleDisplayTimer: Int get() = miscConfig.titleDisplayTimer
 val titleScale: Misc.TitleScale get() = miscConfig.titleScale
 val abilityCooldownOnly: Boolean get() = miscConfig.abilityCooldownOnly
 val serverLagProtection: Boolean get() = miscConfig.serverLagProtection
+val abilityConfirmWindow: Float get() = miscConfig.abilityConfirmWindow
 val showTimerTitle: Boolean get() = miscConfig.showTimerTitle
 
 // Party Notifier Accessors
