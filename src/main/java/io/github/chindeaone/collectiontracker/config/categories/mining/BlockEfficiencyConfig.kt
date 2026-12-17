@@ -19,6 +19,33 @@ class BlockEfficiencyConfig {
 
     @Expose
     @ConfigOption(
+        name = "Set Block Types",
+        desc = "Allows you to customize which block types are tracked for efficiency.\n§eNote: Disabled = all types. It's recommended to use this so it doesn't track stone/hard stone."
+    )
+    @ConfigEditorBoolean
+    var blockEfficiencyCustomBlocks: Boolean = false
+
+    enum class BlockType(private val text: String) {
+        BLOCKS("§9Blocks"),
+        DWARVEN_METALS("§aDwarven Metals"),
+        ORES("§6Ores"),
+        GEMSTONES("§dGemstones");
+
+        override fun toString(): String = text
+    }
+
+    @Expose
+    @ConfigOption(name = "Block Type", desc = "Select what block types are accounted for efficiency tracking by adding/removing from the list below.")
+    @ConfigEditorDraggableList
+    val blockTypes = mutableListOf(
+        BlockType.BLOCKS,
+        BlockType.DWARVEN_METALS,
+        BlockType.ORES,
+        BlockType.GEMSTONES
+    )
+
+    @Expose
+    @ConfigOption(
         name = "Decimal Precision",
         desc = "Adjust the number of decimal places shown in the overlay."
     )
@@ -48,33 +75,6 @@ class BlockEfficiencyConfig {
     )
     @ConfigEditorBoolean
     var blockEfficiencyCollectionTrackingOnly: Boolean = false
-
-    @Expose
-    @ConfigOption(
-        name = "Customize Tracked Blocks",
-        desc = "Allows you to customize which block types are tracked for efficiency.\n§eNote: If disabled, all blocks will be tracked."
-    )
-    @ConfigEditorBoolean
-    var blockEfficiencyCustomBlocks: Boolean = false
-
-    enum class BlockType(private val text: String) {
-        BLOCKS("§9Blocks"),
-        DWARVEN_METALS("§aDwarven Metals"),
-        ORES("§6Ores"),
-        GEMSTONES("§dGemstones");
-
-        override fun toString(): String = text
-    }
-
-    @Expose
-    @ConfigOption(name = "Block Type", desc = "Select what block types are accounted for efficiency tracking by adding/removing from the list below.")
-    @ConfigEditorDraggableList
-    val blockTypes = mutableListOf(
-        BlockType.BLOCKS,
-        BlockType.DWARVEN_METALS,
-        BlockType.ORES,
-        BlockType.GEMSTONES
-    )
 
     @Expose
     @ConfigLink(owner = BlockEfficiencyConfig::class, field = "enableBlockEfficiency")

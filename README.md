@@ -159,7 +159,7 @@
 <details>
 <summary><strong>Block Efficiency Tracker</strong></summary>
 
-- Tracks the efficiency of blocks mined, based on POM and Surveyor design.
+- Tracks the efficiency of blocks mined.
 - Option to calculate efficiency based on your tracked collections or configured block types.
 
 </details>
