@@ -168,8 +168,10 @@ object BlockEfficiencyUtils {
 
     fun reset() {
         targets.clear()
+        productiveTicks = 0
+        idleTicks = 0
+        wastedTicks = 0
         blocksMined = 0
         lastBreakTick = 0
-        idleTicks = 0
     }
 }
