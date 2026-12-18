@@ -78,6 +78,8 @@ object AbilityUtils {
 
     private var lastTooltips: List<String> = emptyList()
 
+    private var lastPickaxeSnapshot: AbilitySnapshot? = null
+
     private var expiredTitleShown = true
     private var readyTitleShown = true
 
@@ -139,6 +141,7 @@ object AbilityUtils {
 
     private fun handleItemChange(tooltips: List<String>) {
         val parsedSnap = AbilityItemParser.parse(tooltips)
+        if (parsedSnap?.isPickaxe == true) lastPickaxeSnapshot = parsedSnap
 
         if (pickaxeState.isActive) {
             val hasBlegg = parsedSnap?.hasBlueCheesePart ?: false
@@ -184,6 +187,7 @@ object AbilityUtils {
 
         val now = EpochMark.now()
         if (snap.isPickaxe && pickaxeState.isReady) {
+            lastPickaxeSnapshot = snap
             triggerPickaxeAbility(snap)
             pendingPickaxeConfirmation = PendingConfirmation(now, now + confirmWindow(), snap)
         } else if (snap.isAxe && axeState.isReady) {
@@ -223,6 +227,11 @@ object AbilityUtils {
                         FallbackType.READY -> {
                             val lastUse = lastPickaxeUseTime
                             if (lastUse != null && lastUse.timePassedSince() <= confirmWindow()) return
+
+                            val pending = pendingPickaxeConfirmation
+                            if (pending != null && !pending.rolledBack) return
+
+                            if (pickaxeState.isActive) return
                             if (!pickaxeState.isReady) pickaxeState.reset()
                         }
 
@@ -245,8 +254,8 @@ object AbilityUtils {
                                     triggerPickaxeAbility(snap, start = pending.useTime)
                                     lastPickaxeUseTime = pending.useTime
                                 }
-                            } else if (!pickaxeState.isActive && !pickaxeState.isReady) {
-                                val snap = parseCurrentPickaxeSnapshot() ?: return
+                            } else if (!pickaxeState.isActive) {
+                                val snap = parseCurrentPickaxeSnapshot() ?: lastPickaxeSnapshot ?: return
                                 triggerPickaxeAbility(snap, forced = true)
                                 lastPickaxeUseTime = now
                             }
@@ -265,6 +274,11 @@ object AbilityUtils {
                         FallbackType.READY -> {
                             val lastUse = lastAxeUseTime
                             if (lastUse != null && lastUse.timePassedSince() <= confirmWindow()) return
+
+                            val pending = pendingAxeConfirmation
+                            if (pending != null && !pending.rolledBack) return
+
+                            if (axeState.isActive) return
                             if (!axeState.isReady) axeState.reset()
                         }
 
@@ -283,10 +297,10 @@ object AbilityUtils {
                                 if (!pending.rolledBack) {
                                     lastAxeUseTime = now
                                 } else {
-                                    triggerAxeAbility(forced = true)
+                                    triggerAxeAbility(forced = true, start = pending.useTime)
                                     lastAxeUseTime = pending.useTime
                                 }
-                            } else if (!axeState.isActive && !axeState.isReady) {
+                            } else if (!axeState.isActive) {
                                 triggerAxeAbility(forced = true)
                                 lastAxeUseTime = now
                             }
@@ -340,6 +354,7 @@ object AbilityUtils {
     private fun confirmWindow(): Duration {
         val base = abilityConfirmWindow.toDouble()
         if (TpsUtils.isStalled) return base.seconds
+
         val factor = TpsUtils.lagFactor.coerceIn(1.0, 5.0)
         return (base * factor).seconds
     }
@@ -347,8 +362,9 @@ object AbilityUtils {
     private fun parseCurrentPickaxeSnapshot(): AbilitySnapshot? {
         val stack = MinecraftUtils.player?.mainHandItem ?: return null
         if (stack.isEmpty) return null
+
         val snap = AbilityItemParser.parse(ItemUtils.getTooltipLines(stack, true)) ?: return null
-        return snap.takeIf { it.isPickaxe }
+        return snap.takeIf { it.isPickaxe }?.also { lastPickaxeSnapshot = it }
     }
 
     private fun sweepPendingConfirmations() {
