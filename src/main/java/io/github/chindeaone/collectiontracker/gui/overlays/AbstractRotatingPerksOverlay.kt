@@ -16,6 +16,8 @@ abstract class AbstractRotatingPerksOverlay: AbstractOverlay() {
 
     abstract val isIslandAllowed: Boolean
 
+    abstract val hideTimeLeft: Boolean
+
     override fun updateDimensions() {
         if (!isEnabled) return
         updateLinesIfNeeded()
@@ -39,6 +41,8 @@ abstract class AbstractRotatingPerksOverlay: AbstractOverlay() {
     }
 
     private fun updateTimer(): String {
+        if (hideTimeLeft) return ""
+
         val target = nextBuffTime ?: return "§aTime left: §cSoon"
 
         if (target.isSoon) return "§aTime left: §cSoon"

@@ -2,6 +2,7 @@ package io.github.chindeaone.collectiontracker.gui.overlays
 
 import io.github.chindeaone.collectiontracker.config.core.Position
 import io.github.chindeaone.collectiontracker.config.enableLottery
+import io.github.chindeaone.collectiontracker.config.hideLotteryTimeLeft
 import io.github.chindeaone.collectiontracker.config.lotteryInForagingIslandsOnly
 import io.github.chindeaone.collectiontracker.config.lotteryPosition
 import io.github.chindeaone.collectiontracker.utils.hotx.HotfData
@@ -20,4 +21,6 @@ class LotteryOverlay : AbstractRotatingPerksOverlay() {
     override val currentBuff: String get() = HotfData.lottery.lastLotteryBuff
 
     override val isIslandAllowed: Boolean get() = !lotteryInForagingIslandsOnly || foragingIslands.contains(currentForagingIsland)
+
+    override val hideTimeLeft: Boolean get() = hideLotteryTimeLeft
 }

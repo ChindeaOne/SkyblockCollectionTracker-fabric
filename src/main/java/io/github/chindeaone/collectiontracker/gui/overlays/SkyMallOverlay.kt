@@ -2,6 +2,7 @@ package io.github.chindeaone.collectiontracker.gui.overlays
 
 import io.github.chindeaone.collectiontracker.config.core.Position
 import io.github.chindeaone.collectiontracker.config.enableSkyMall
+import io.github.chindeaone.collectiontracker.config.hideSkyMallTimeLeft
 import io.github.chindeaone.collectiontracker.config.skyMallInMiningIslandsOnly
 import io.github.chindeaone.collectiontracker.config.skyMallPosition
 import io.github.chindeaone.collectiontracker.utils.hotx.HotmData
@@ -20,4 +21,6 @@ class SkyMallOverlay : AbstractRotatingPerksOverlay() {
     override val currentBuff: String get() = HotmData.skyMall.lastSkyMallBuff
 
     override val isIslandAllowed: Boolean get() = !skyMallInMiningIslandsOnly || miningIslands.contains(currentMiningIsland)
+
+    override val hideTimeLeft: Boolean get() = hideSkyMallTimeLeft
 }
