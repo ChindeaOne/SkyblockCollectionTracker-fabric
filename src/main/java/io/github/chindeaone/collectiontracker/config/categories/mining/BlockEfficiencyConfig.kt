@@ -63,7 +63,7 @@ class BlockEfficiencyConfig {
     @Expose
     @ConfigOption(
         name = "Show Total Blocks",
-        desc = "Shows how many blocks you've mined since the last reset."
+        desc = "Shows how many blocks you've mined since the last reset.\n§eNote: Doesn't account for blocks affected by Mining Spread."
     )
     @ConfigEditorBoolean
     var blockEfficiencyShowTotalBlocks: Boolean = true
