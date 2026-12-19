@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(MultiPlayerGameMode.class)
 public class MultiPlayerGameModeMixin {
 
-    @Inject(at = @At("HEAD"), method = "startDestroyBlock")
+    @Inject(method = "startDestroyBlock", at = @At("HEAD"))
     private void startDestroyBlock(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> cir) {
         if (MinecraftUtils.INSTANCE.getPlayer() == null) return;
         if (!HypixelUtils.isInSkyblock()) return;

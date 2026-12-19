@@ -8,24 +8,28 @@ import io.github.chindeaone.collectiontracker.config.blockEfficiencyIdleTimeThre
 import io.github.chindeaone.collectiontracker.config.blockTypes
 import io.github.chindeaone.collectiontracker.config.categories.mining.BlockEfficiencyConfig.BlockType
 import io.github.chindeaone.collectiontracker.config.enableBlockEfficiency
+import io.github.chindeaone.collectiontracker.utils.EpochMark
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
+import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
 import io.github.chindeaone.collectiontracker.utils.inventory.ItemUtils
 import io.github.chindeaone.collectiontracker.utils.parser.AbilityItemParser
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
+import kotlin.time.Duration
 
 object BlockEfficiencyUtils {
 
-    private const val MIN_TICKS = 1
     private const val TIMEOUT_TICKS = 60L // 3s, about how long progress is kept on blocks
 
     private var productiveTicks = 0L
+    private var lastProductiveTick = 0L
     private var idleTicks = 0L
     private var wastedTicks = 0L
     private var blocksMined = 0
     private var lastBreakTick = 0L
+    private var firstBreakTick: EpochMark? = null
 
     private val targets = ArrayList<Target>(3)
 
@@ -35,11 +39,16 @@ object BlockEfficiencyUtils {
             return if (total <= 0L) 1.0 else (productiveTicks.toDouble() / total).coerceIn(0.0, 1.0)
         }
 
+    val totalBlocks: Int get() = blocksMined
+
+    val uptime: Duration get() = firstBreakTick?.timePassedSince() ?: Duration.ZERO
+
     fun onClientTick(tick: Long) {
         if (!enableBlockEfficiency) return
 
         val threshold = (blockEfficiencyIdleTimeThreshold * 20).toLong()
         if (blocksMined > 0 && tick - lastBreakTick > threshold) {
+            ChatUtils.sendMessage("§eBlock Efficiency resetting due to inactivity.")
             reset()
             return
         }
@@ -56,10 +65,14 @@ object BlockEfficiencyUtils {
         val current = targets.lastOrNull()
         if (current != null && MinecraftUtils.gameMode?.isDestroying == true) {
             productiveTicks++
+            lastProductiveTick = tick
             current.progress += 1.0
             current.lastHitTick = tick
         } else if (blocksMined > 0) {
-            idleTicks++
+            val recentlyProductive = tick - lastProductiveTick <= 10L // 5 ticks from break delay, another 5 for reaction time
+            if (!MinecraftUtils.options.keyAttack.isDown || !recentlyProductive) {
+                idleTicks++
+            }
         }
     }
 
@@ -77,17 +90,17 @@ object BlockEfficiencyUtils {
 
         val block = state.block
 
-        if (!shouldTrackBlock(block)) {
+        if (blockEfficiencyCollectionTrackingOnly && isTrackingAnything()) { // tracking takes priority over block types
+            if (!isTrackedCollection(block)) {
+                clearTargets()
+                return
+            }
+        } else if (!shouldTrackBlock(block)) {
             clearTargets()
             return
         }
 
-        if (blockEfficiencyCollectionTrackingOnly && isTrackingAnything() && !isTrackedCollection(block)) {
-            clearTargets()
-            return
-        }
-
-        while (targets.size >= 3) {
+        while (targets.size > 3) {
             forgetTarget(targets.removeFirst())
         }
 
@@ -143,8 +156,9 @@ object BlockEfficiencyUtils {
 
         val target = targets.firstOrNull { it.pos == pos } ?: return
 
-        if (target.progress >= MIN_TICKS) {
+        if (target.progress >= 1) {
             blocksMined++
+            if (blocksMined == 1) firstBreakTick = EpochMark.now()
             lastBreakTick = ModLoader.clientTicks
         }
 
@@ -159,19 +173,20 @@ object BlockEfficiencyUtils {
     }
 
     private fun forgetTarget(target: Target) {
-        if (target.progress < MIN_TICKS) return
+        if (target.progress < 1) return
 
         val ticks = target.progress.toLong()
-        productiveTicks -= ticks
         wastedTicks += ticks
     }
 
     fun reset() {
         targets.clear()
         productiveTicks = 0
+        lastProductiveTick = 0
         idleTicks = 0
         wastedTicks = 0
         blocksMined = 0
         lastBreakTick = 0
+        firstBreakTick = null
     }
 }
