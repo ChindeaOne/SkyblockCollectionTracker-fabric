@@ -121,7 +121,7 @@ dependencies {
         exclude(group = "org.jetbrains.kotlin")
     }
     shadowImpl("com.github.ChindeaOne:modrinthautoupdater:${project.property("modrinthautoupdater_version")}") {
-        exclude(group = "gson")
+        exclude(group = "com.google.code.gson")
     }
 }
 
