@@ -24,6 +24,12 @@ object RepoUtils {
     @Volatile
     var latestBetaNotes: String? = null
 
+    @Volatile
+    var latestReleaseSha256: String? = null
+
+    @Volatile
+    var latestBetaSha256: String? = null
+
     private val currentVersion = SkyblockCollectionTracker.VERSION
 
     fun parseData(json: JsonObject) {
@@ -31,6 +37,8 @@ object RepoUtils {
         latestBetaTag = getNullableString(json, "latest_beta_tag")
         latestReleaseNotes = getNullableString(json, "latest_release_notes")
         latestBetaNotes = getNullableString(json, "latest_beta_notes")
+        latestReleaseSha256 = getNullableString(json, "latest_release_sha256")?.removePrefix("sha256:")?.lowercase()
+        latestBetaSha256 = getNullableString(json, "latest_beta_sha256")?.removePrefix("sha256:")?.lowercase()
     }
 
     fun checkLatestVersion() {
@@ -86,8 +94,6 @@ object RepoUtils {
     private fun getNullableString(objectJson: JsonObject, key: String): String? {
         return if (objectJson.has(key) && !objectJson.get(key).isJsonNull) {
             objectJson.get(key).asString
-        } else {
-            null
-        }
+        } else null
     }
 }
