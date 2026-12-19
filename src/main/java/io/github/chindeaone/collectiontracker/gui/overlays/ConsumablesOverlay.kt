@@ -2,8 +2,8 @@ package io.github.chindeaone.collectiontracker.gui.overlays
 
 import io.github.chindeaone.collectiontracker.ModLoader
 import io.github.chindeaone.collectiontracker.config.core.Position
-import io.github.chindeaone.collectiontracker.config.enableTempBuffTracker
-import io.github.chindeaone.collectiontracker.config.showTempBuffExpiredTitle
+import io.github.chindeaone.collectiontracker.config.enableConsumableTracker
+import io.github.chindeaone.collectiontracker.config.showConsumableExpiredTitle
 import io.github.chindeaone.collectiontracker.config.tempBuffPosition
 import io.github.chindeaone.collectiontracker.utils.EpochMark.Companion.formatCompact
 import io.github.chindeaone.collectiontracker.utils.parser.ConsumableParser
@@ -20,7 +20,7 @@ class ConsumablesOverlay : AbstractOverlay() {
 
     override val position: Position get() = tempBuffPosition
 
-    override val isEnabled: Boolean get() = enableTempBuffTracker
+    override val isEnabled: Boolean get() = enableConsumableTracker
 
     override fun updateDimensions() {
         if (!isEnabled) return
@@ -59,7 +59,7 @@ class ConsumablesOverlay : AbstractOverlay() {
 
         val wasActive = activeStates.getOrDefault(buff, false)
 
-        if (wasActive && isExpired && showTempBuffExpiredTitle) {
+        if (wasActive && isExpired && showConsumableExpiredTitle) {
             showTitle(Component.literal("${buff.overlayName} §cExpired!"))
         }
 
