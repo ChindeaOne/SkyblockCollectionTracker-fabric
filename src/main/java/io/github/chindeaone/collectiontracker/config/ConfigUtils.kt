@@ -119,8 +119,8 @@ val deployableOutOfRangeWarning : Boolean get() = lanternDeployableConfig.deploy
 
 // Consumable Config Accessors
 val consumableConfig: ConsumableConfig get() = miningConfig.consumableConfig
-val enableTempBuffTracker: Boolean get() = consumableConfig.enableConsumableTracker
-val showTempBuffExpiredTitle: Boolean get() = consumableConfig.showConsumableExpiredTitle
+val enableConsumableTracker: Boolean get() = consumableConfig.enableConsumableTracker
+val showConsumableExpiredTitle: Boolean get() = consumableConfig.showConsumableExpiredTitle
 
 // Mining Stats Config Accessors
 val miningStatsConfig: MiningStatsConfig get() = miningConfig.miningStatsConfig
@@ -162,6 +162,7 @@ val skyMallConfig: SkyMallConfig get() = hotmConfig.skyMallConfig
 val enableSkyMall: Boolean get() = skyMallConfig.enableSkyMall
 val skyMallInMiningIslandsOnly: Boolean get() = skyMallConfig.skyMallInMiningIslandsOnly
 val disableSkyMallChatMessages: Boolean get() = skyMallConfig.disableSkyMallChatMessages
+val hideSkyMallTimeLeft: Boolean get() = skyMallConfig.hideSkyMallTimeLeft
 
 // Block Efficiency Config Accessors
 val blockEfficiencyConfig: BlockEfficiencyConfig get() = miningConfig.blockEfficiencyConfig
@@ -219,11 +220,13 @@ val lotteryConfig: LotteryConfig get() = hotfConfig.lotteryConfig
 val enableLottery: Boolean get() = lotteryConfig.enableLottery
 val lotteryInForagingIslandsOnly: Boolean get() = lotteryConfig.lotteryInForagingIslandsOnly
 val disableLotteryChatMessages: Boolean get() = lotteryConfig.disableLotteryChatMessages
+val hideLotteryTimeLeft: Boolean get() = lotteryConfig.hideLotteryTimeLeft
 
 val beekeeperConfig: BeekeeperConfig get() = hotfConfig.beekeeperConfig
 val enableBeekeeper: Boolean get() = beekeeperConfig.enableBeekeeper
 val beekeeperInForagingIslandsOnly: Boolean get() = beekeeperConfig.beekeeperInForagingIslandsOnly
 val disableBeekeeperChatMessages: Boolean get() = beekeeperConfig.disableBeekeeperChatMessages
+val hideBeekeeperTimeLeft: Boolean get() = beekeeperConfig.hideBeekeeperTimeLeft
 
 // Farming Config Accessors
 val farmingConfig: Farming get() = modConfig.farming
@@ -436,6 +439,11 @@ object ConfigHelper {
         return disableSkyMallChatMessages
     }
 
+    fun toggleSkyMallTimeLeft(): Boolean {
+        skyMallConfig.hideSkyMallTimeLeft = !hideSkyMallTimeLeft
+        return hideSkyMallTimeLeft
+    }
+
     fun toggleCommissionsOverlay(): Boolean {
         commissionsConfig.enableCommissionsOverlay = !enableCommissionsOverlay
         return enableCommissionsOverlay
@@ -451,14 +459,14 @@ object ConfigHelper {
         return keybindConfig.enableCommissionsKeybinds
     }
 
-    fun toggleTempBuffTracker(): Boolean {
-        consumableConfig.enableConsumableTracker = !enableTempBuffTracker
-        return enableTempBuffTracker
+    fun toggleConsumableTracker(): Boolean {
+        consumableConfig.enableConsumableTracker = !enableConsumableTracker
+        return enableConsumableTracker
     }
 
-    fun toggleTempBuffExpiredTitle(): Boolean {
-        consumableConfig.showConsumableExpiredTitle = !showTempBuffExpiredTitle
-        return showTempBuffExpiredTitle
+    fun toggleConsumableExpiredTitle(): Boolean {
+        consumableConfig.showConsumableExpiredTitle = !showConsumableExpiredTitle
+        return showConsumableExpiredTitle
     }
 
     fun toggleForagingStats(): Boolean {
@@ -506,6 +514,11 @@ object ConfigHelper {
         return disableLotteryChatMessages
     }
 
+    fun toggleLotteryTimeLeft(): Boolean {
+        lotteryConfig.hideLotteryTimeLeft = !hideLotteryTimeLeft
+        return hideLotteryTimeLeft
+    }
+
     fun toggleBeekeeper(): Boolean {
         beekeeperConfig.enableBeekeeper = !enableBeekeeper
         return enableBeekeeper
@@ -519,6 +532,11 @@ object ConfigHelper {
     fun toggleBeekeeperChatMessages(): Boolean {
         beekeeperConfig.disableBeekeeperChatMessages = !disableBeekeeperChatMessages
         return disableBeekeeperChatMessages
+    }
+
+    fun toggleBeekeeperTimeLeft(): Boolean {
+        beekeeperConfig.hideBeekeeperTimeLeft = !hideBeekeeperTimeLeft
+        return hideBeekeeperTimeLeft
     }
 
     fun toggleColeweightRankingInChat(): Boolean {

@@ -32,6 +32,11 @@ class BeekeeperConfig {
     var disableBeekeeperChatMessages: Boolean = false
 
     @Expose
+    @ConfigOption(name = "Hide Time Left", desc = "")
+    @ConfigEditorBoolean
+    var hideBeekeeperTimeLeft: Boolean = false
+
+    @Expose
     @ConfigLink(owner = BeekeeperConfig::class, field = "enableBeekeeper")
     var beekeeperPosition: Position = Position(500, 150)
 }

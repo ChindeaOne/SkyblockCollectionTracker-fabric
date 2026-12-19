@@ -32,6 +32,11 @@ class LotteryConfig {
     var disableLotteryChatMessages: Boolean = false
 
     @Expose
+    @ConfigOption(name = "Hide Time Left", desc = "")
+    @ConfigEditorBoolean
+    var hideLotteryTimeLeft: Boolean = false
+
+    @Expose
     @ConfigLink(owner = LotteryConfig::class, field = "enableLottery")
     var lotteryPosition: Position = Position(500, 100)
 }

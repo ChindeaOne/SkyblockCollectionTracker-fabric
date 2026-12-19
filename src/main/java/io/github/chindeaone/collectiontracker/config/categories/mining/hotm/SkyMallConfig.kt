@@ -32,6 +32,11 @@ class SkyMallConfig {
     var disableSkyMallChatMessages: Boolean = false
 
     @Expose
+    @ConfigOption(name = "Hide Time Left", desc = "")
+    @ConfigEditorBoolean
+    var hideSkyMallTimeLeft: Boolean = false
+
+    @Expose
     @ConfigLink(owner = SkyMallConfig::class, field = "enableSkyMall")
     var skyMallPosition: Position = Position(500, 50)
 }

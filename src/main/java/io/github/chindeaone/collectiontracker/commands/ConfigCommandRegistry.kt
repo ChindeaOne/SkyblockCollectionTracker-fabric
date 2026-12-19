@@ -85,6 +85,14 @@ object ConfigCommandRegistry {
                         }
                 )
                 .then(
+                    ClientCommands.literal("skyMallTimeLeft")
+                        .executes {
+                            val enabled = ConfigHelper.toggleSkyMallTimeLeft()
+                            ChatUtils.sendMessage("§eSky Mall time left display " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
+                .then(
                     ClientCommands.literal("commissionsOverlay")
                         .executes {
                             val enabled = ConfigHelper.toggleCommissionsOverlay()
@@ -109,18 +117,18 @@ object ConfigCommandRegistry {
                         }
                 )
                 .then(
-                    ClientCommands.literal("tempBuffTracker")
+                    ClientCommands.literal("consumableTracker")
                         .executes {
-                            val enabled = ConfigHelper.toggleTempBuffTracker()
-                            ChatUtils.sendMessage("§eTemporary buff tracker " + if (enabled) "§aenabled." else "§cdisabled.")
+                            val enabled = ConfigHelper.toggleConsumableTracker()
+                            ChatUtils.sendMessage("§eConsumable tracker " + if (enabled) "§aenabled." else "§cdisabled.")
                             1
                         }
                 )
                 .then(
-                    ClientCommands.literal("tempBuffExpiredTitle")
+                    ClientCommands.literal("consumableExpiredTitle")
                         .executes {
-                            val enabled = ConfigHelper.toggleTempBuffExpiredTitle()
-                            ChatUtils.sendMessage("§eTemporary buff expired title " + if (enabled) "§aenabled." else "§cdisabled.")
+                            val enabled = ConfigHelper.toggleConsumableExpiredTitle()
+                            ChatUtils.sendMessage("§eConsumable expired title " + if (enabled) "§aenabled." else "§cdisabled.")
                             1
                         }
                 )
@@ -199,6 +207,14 @@ object ConfigCommandRegistry {
                         }
                 )
                 .then(
+                    ClientCommands.literal("lotteryTimeLeft")
+                        .executes {
+                            val enabled = ConfigHelper.toggleLotteryTimeLeft()
+                            ChatUtils.sendMessage("§eLottery time left display " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
+                .then(
                     ClientCommands.literal("beekeeper")
                         .executes {
                             val enabled = ConfigHelper.toggleBeekeeper()
@@ -219,6 +235,14 @@ object ConfigCommandRegistry {
                         .executes {
                             val enabled = ConfigHelper.toggleBeekeeperChatMessages()
                             ChatUtils.sendMessage("§eBeekeeper chat messages " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
+                .then(
+                    ClientCommands.literal("beekeeperTimeLeft")
+                        .executes {
+                            val enabled = ConfigHelper.toggleBeekeeperTimeLeft()
+                            ChatUtils.sendMessage("§eBeekeeper time left display " + if (enabled) "§aenabled." else "§cdisabled.")
                             1
                         }
                 )
