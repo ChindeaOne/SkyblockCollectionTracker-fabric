@@ -154,6 +154,8 @@ object CommandList {
             CommandEntry("/sct toggle blockEfficiency", "Toggles the block efficiency overlay."),
             CommandEntry("/sct toggle blockEfficiencyCollectionTrackingOnly", "Toggles block efficiency collection tracking only."),
             CommandEntry("/sct toggle blockEfficiencyCustomBlocks", "Toggles the block efficiency custom tracked blocks."),
+            CommandEntry("/sct toggle blockEfficiencyShowUptime", "Toggles the block efficiency uptime display."),
+            CommandEntry("/sct toggle blockEfficiencyShowTotalBlocks", "Toggles the block efficiency total blocks display."),
             CommandEntry("/sct toggle mineshaftCommissionAlert", "Toggles the mineshaft commission alert for Maniac Slayer and Corpse Looter commissions.")
         )
 

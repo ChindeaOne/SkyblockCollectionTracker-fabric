@@ -19,6 +19,14 @@ class BlockEfficiencyConfig {
 
     @Expose
     @ConfigOption(
+        name = "Adapt to Collection Tracking",
+        desc = "When tracking one or more collections, track block efficiency only for blocks that contribute to those collections.\n§eNote: This takes priority over the block types below."
+    )
+    @ConfigEditorBoolean
+    var blockEfficiencyCollectionTrackingOnly: Boolean = false
+
+    @Expose
+    @ConfigOption(
         name = "Set Block Types",
         desc = "Allows you to customize which block types are tracked for efficiency.\n§eNote: Disabled = all types. It's recommended to use this so it doesn't track stone/hard stone."
     )
@@ -46,6 +54,22 @@ class BlockEfficiencyConfig {
 
     @Expose
     @ConfigOption(
+        name = "Show Uptime",
+        desc = "Shows how long you've been mining since the last reset."
+    )
+    @ConfigEditorBoolean
+    var blockEfficiencyShowUptime: Boolean = true
+
+    @Expose
+    @ConfigOption(
+        name = "Show Total Blocks",
+        desc = "Shows how many blocks you've mined since the last reset."
+    )
+    @ConfigEditorBoolean
+    var blockEfficiencyShowTotalBlocks: Boolean = true
+
+    @Expose
+    @ConfigOption(
         name = "Decimal Precision",
         desc = "Adjust the number of decimal places shown in the overlay."
     )
@@ -67,14 +91,6 @@ class BlockEfficiencyConfig {
     )
     @ConfigEditorSlider(minValue = 1f, maxValue = 100f, minStep = 1f)
     var blockEfficiencyUpdateInterval: Float = 20f
-
-    @Expose
-    @ConfigOption(
-        name = "Adapt to Collection Tracking",
-        desc = "When tracking one or more collections, track block efficiency only for blocks that contribute to those collections."
-    )
-    @ConfigEditorBoolean
-    var blockEfficiencyCollectionTrackingOnly: Boolean = false
 
     @Expose
     @ConfigLink(owner = BlockEfficiencyConfig::class, field = "enableBlockEfficiency")

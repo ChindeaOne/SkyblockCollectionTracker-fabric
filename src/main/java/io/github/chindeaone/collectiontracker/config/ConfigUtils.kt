@@ -172,6 +172,8 @@ val blockEfficiencyUpdateInterval: Float get() = blockEfficiencyConfig.blockEffi
 val blockEfficiencyCollectionTrackingOnly: Boolean get() = blockEfficiencyConfig.blockEfficiencyCollectionTrackingOnly
 val blockEfficiencyCustomBlocks: Boolean get() = blockEfficiencyConfig.blockEfficiencyCustomBlocks
 val blockTypes: List<BlockEfficiencyConfig.BlockType> get() = blockEfficiencyConfig.blockTypes
+val blockEfficiencyShowUptime: Boolean get() = blockEfficiencyConfig.blockEfficiencyShowUptime
+val blockEfficiencyShowTotalBlocks: Boolean get() = blockEfficiencyConfig.blockEfficiencyShowTotalBlocks
 
 // Coleweight Config Accessors
 val coleweightConfig: ColeweightConfig get() = miningConfig.coleweightConfig
@@ -632,6 +634,16 @@ object ConfigHelper {
     fun toggleBlockEfficiencyCustomBlocks(): Boolean {
         blockEfficiencyConfig.blockEfficiencyCustomBlocks = !blockEfficiencyCustomBlocks
         return blockEfficiencyCustomBlocks
+    }
+
+    fun toggleBlockEfficiencyShowUptime(): Boolean {
+        blockEfficiencyConfig.blockEfficiencyShowUptime = !blockEfficiencyShowUptime
+        return blockEfficiencyShowUptime
+    }
+
+    fun toggleBlockEfficiencyShowTotalBlocks(): Boolean {
+        blockEfficiencyConfig.blockEfficiencyShowTotalBlocks = !blockEfficiencyShowTotalBlocks
+        return blockEfficiencyShowTotalBlocks
     }
 
     fun toggleMineshaftCommissionAlert(): Boolean {

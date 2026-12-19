@@ -407,6 +407,22 @@ object ConfigCommandRegistry {
                         }
                 )
                 .then(
+                    ClientCommands.literal("blockEfficiencyShowUptime")
+                        .executes {
+                            val enabled = ConfigHelper.toggleBlockEfficiencyShowUptime()
+                            ChatUtils.sendMessage("§eBlock efficiency uptime display " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
+                .then(
+                    ClientCommands.literal("blockEfficiencyShowTotalBlocks")
+                        .executes {
+                            val enabled = ConfigHelper.toggleBlockEfficiencyShowTotalBlocks()
+                            ChatUtils.sendMessage("§eBlock efficiency total blocks display " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
+                .then(
                     ClientCommands.literal("mineshaftCommissionAlert")
                         .executes {
                             val enabled = ConfigHelper.toggleMineshaftCommissionAlert()

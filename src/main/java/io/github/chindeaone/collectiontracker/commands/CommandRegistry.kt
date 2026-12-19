@@ -850,8 +850,8 @@ object CommandRegistry {
             }
         )
 
-        // sct blockEfficiencyReset -> resets block efficiency tracker
-        .then(ClientCommands.literal("blockEfficiencyReset")
+        // sct resetBlockEfficiency -> resets block efficiency tracker
+        .then(ClientCommands.literal("resetBlockEfficiency")
             .executes {
                 if (!canUseCommand()) return@executes 0
 
