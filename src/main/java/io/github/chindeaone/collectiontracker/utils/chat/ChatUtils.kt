@@ -43,7 +43,7 @@ object ChatUtils {
         sendMessage("", prefix = false)
     }
 
-    fun sendHypixelCommand(message: String) {
+    fun sendPartyMessage(message: String) {
         MinecraftUtils.player?.connection?.sendCommand("pc $message")
     }
 

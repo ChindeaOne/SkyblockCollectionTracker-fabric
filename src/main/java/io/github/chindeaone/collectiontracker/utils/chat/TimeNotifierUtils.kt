@@ -50,12 +50,12 @@ object TimeNotifierUtils {
 
     fun sendTimerToParty(time: Duration, isPaused: Boolean) {
         val message = "[SCT-Timer] Time left: ${time.formatCompact()}${if (isPaused) " (Paused)" else ""}"
-        ChatUtils.sendHypixelCommand(message)
+        ChatUtils.sendPartyMessage(message)
     }
 
     fun sendStopwatchToParty(time: Duration, isPaused: Boolean) {
         val message = "[SCT-Stopwatch] Elapsed time: ${time.formatCompact()}${if (isPaused) " (Paused)" else ""}"
-        ChatUtils.sendHypixelCommand(message)
+        ChatUtils.sendPartyMessage(message)
     }
 
     fun resetTimerNotifier() {
