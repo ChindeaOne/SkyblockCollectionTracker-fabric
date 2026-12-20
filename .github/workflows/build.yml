@@ -35,7 +35,9 @@ jobs:
     needs: [cleanup]
     if: github.event_name != 'release' && github.ref_type != 'tag'
     runs-on: ubuntu-latest
-    environment: snapshot-build
+    environment:
+      name: snapshot-build
+      url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: checkout repository
         uses: actions/checkout@v7
