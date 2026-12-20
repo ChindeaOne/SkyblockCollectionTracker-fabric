@@ -51,5 +51,10 @@ class PickaxeAbilityConfig {
     var pickaxeAbilityPosition: Position = Position(500, 150)
 
     @Expose
+    @ConfigOption(
+        name = "Cooldown Attribute Level",
+        desc = "§cDo not change this unless it's wrong!"
+    )
+    @ConfigEditorSlider(minValue = 0f, maxValue = 10f, minStep = 1f)
     var attributeLevel: Int = 0
 }
