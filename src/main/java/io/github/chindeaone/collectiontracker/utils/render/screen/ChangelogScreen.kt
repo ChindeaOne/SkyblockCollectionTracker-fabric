@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component
 class ChangelogScreen(oldScreen: AbstractContainerScreen<*>?) : BaseScrollableScreen(oldScreen) {
 
     override val contentHeight: Int
-        get() = RenderUtils.getChangelogHeight(ScaleUtils.scaledWidth)
+        get() = RenderUtils.getChangelogHeight()
 
     override val screenTitle
         get() = Component.literal("Changelog - Version ${SkyblockCollectionTracker.VERSION}").withColor(Colors.BLUE.color)

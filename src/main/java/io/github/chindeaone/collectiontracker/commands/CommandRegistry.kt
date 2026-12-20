@@ -645,10 +645,18 @@ object CommandRegistry {
             )
         )
 
-        // sct changelog -> opens the changelog GUI
+        // sct changelog -> opens the changelog screen
         .then(ClientCommands.literal("changelog")
             .executes {
                 GuiManager.openChangelog()
+                1
+            }
+        )
+
+        // sct faq -> opens the FAQ screen
+        .then(ClientCommands.literal("faq")
+            .executes {
+                GuiManager.openFaq()
                 1
             }
         )

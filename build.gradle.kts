@@ -144,6 +144,10 @@ tasks.processResources {
     filesMatching("fabric.mod.json") {
         expand(expandProps)
     }
+
+    from(rootProject.file("FAQ.md")) {
+        into("assets/skyblockcollectiontracker")
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {

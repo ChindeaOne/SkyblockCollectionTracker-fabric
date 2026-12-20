@@ -421,7 +421,7 @@ object RenderUtils {
         }
     }
 
-    fun renderChangelogLines(context: GuiGraphicsExtractor, text: String, startX: Int, startY: Int, overlayWidth: Int, limitStartY: Int, limitHeight: Int) {
+    fun renderChangelogLines(context: GuiGraphicsExtractor, text: String, startX: Int, startY: Int, screenWidth: Int, limitStartY: Int, limitHeight: Int) {
         val lines = text.split(Regex("\r?\n"))
         var currentY = startY
         val referenceRegex = Regex("""\(#\d+\)""")
@@ -446,7 +446,7 @@ object RenderUtils {
                 .replace("`", "")
                 .replace(referenceRegex, "")
 
-            val wrappedLines = font.split(Component.literal(cleanLine), overlayWidth)
+            val wrappedLines = font.split(Component.literal(cleanLine), screenWidth)
             for (wrapped in wrappedLines) {
                 if (currentY + font.lineHeight >= limitStartY && currentY <= limitStartY + limitHeight)
                     context.text(font, wrapped, startX, currentY, color, true)
@@ -455,9 +455,33 @@ object RenderUtils {
         }
     }
 
-    fun getChangelogHeight(screenWidth: Int): Int {
+    fun renderFaqLines(context: GuiGraphicsExtractor, lines: List<String>, startX: Int, startY: Int, screenWidth: Int, limitStartY: Int, limitHeight: Int) {
+        var currentY = startY
+
+        for (text in lines) {
+            if (text.isEmpty()) {
+                currentY += font.lineHeight / 2
+                continue
+            }
+
+            val color = when {
+                text.startsWith("Q:") -> Colors.YELLOW.color
+                else -> Colors.WHITE.color
+            }
+
+            val wrappedLines = font.split(Component.literal(text), screenWidth)
+            for (wrapped in wrappedLines) {
+                if (currentY + font.lineHeight >= limitStartY && currentY <= limitStartY + limitHeight) {
+                    context.text(font, wrapped, startX, currentY, color, true)
+                }
+                currentY += font.lineHeight
+            }
+        }
+    }
+
+    fun getChangelogHeight(): Int {
         val text = RepoUtils.latestNotes ?: return 0
-        val overlayWidth = screenWidth / 2
+        val screenWidth = ScaleUtils.scaledWidth / 2
         val footerIndex = text.indexOf("**Full Changelog**")
         val cleanNotes = if (footerIndex != -1) text.substring(0, footerIndex) else text
 
@@ -477,9 +501,25 @@ object RenderUtils {
                 .replace("`", "")
                 .replace(referenceRegex, "")
 
-            val wrappedLines = font.split(Component.literal(cleanLine), overlayWidth)
+            val wrappedLines = font.split(Component.literal(cleanLine), screenWidth)
             totalHeight += wrappedLines.size * font.lineHeight
         }
+
+        return totalHeight
+    }
+
+    fun getFaqHeight(lines: List<String>): Int {
+        val screenWidth = ScaleUtils.scaledWidth / 2
+        var totalHeight = 0
+
+        for (text in lines) {
+            totalHeight += if (text.isEmpty()) {
+                font.lineHeight / 2
+            } else {
+                font.split(Component.literal(text), screenWidth).size * font.lineHeight
+            }
+        }
+
         return totalHeight
     }
 

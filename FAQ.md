@@ -21,7 +21,7 @@
 ---
 
 **Q: Why isn't the tracker 100% accurate?**  
-**A:** SCT relies on Hypixel's API and in-game messages. API Tracking updates more slowly than your live gains, while Sack Tracking can miss items from certain sources (e.g. mineshaft corpses) that don't go directly into sacks or when switching servers before the next message is sent.
+**A:** SCT relies on Hypixel's API and in-game messages. API Tracking updates more slowly than your live gains, while Sack Tracking can miss items from certain sources (e.g. mineshaft corpses) that don't go directly into sacks or when switching servers before the next sack message is sent.
 
 ---
 
@@ -42,7 +42,7 @@
 **A:** This can happen if:
 - Your lobby is lagging.
 - Hypixel changed an ability's cooldown or duration.
-- A new cooldown reduction method that isn't supported by the current version of the SCT.
+- A new cooldown reduction method that isn't supported by the current version of SCT.
 
 You can reduce inaccurate timers by enabling **Server Lag Protection** under **Misc**, which updates the remaining cooldown when you right-click while off-cooldown.
 

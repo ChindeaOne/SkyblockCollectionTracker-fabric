@@ -30,6 +30,7 @@ object CommandList {
                 CommandEntry("/sct commands", "Shows this message."),
                 CommandEntry("/sct commands <page>", "Jumps to a specific commands page."),
                 CommandEntry("/sct changelog", "Shows all recent changes to the mod."),
+                CommandEntry("/sct faq", "Shows the FAQ."),
                 CommandEntry("/sct token", "Requests a new token if one is missing.")
             )),
 

@@ -10,6 +10,7 @@ import io.github.chindeaone.collectiontracker.gui.overlays.DummyOverlay
 import io.github.chindeaone.collectiontracker.gui.overlays.DummyTitle
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
 import io.github.chindeaone.collectiontracker.utils.render.screen.ChangelogScreen
+import io.github.chindeaone.collectiontracker.utils.render.screen.FaqScreen
 import io.github.chindeaone.collectiontracker.utils.render.screen.leaderboard.LeaderboardScreen
 import io.github.chindeaone.collectiontracker.utils.render.screen.milestone.MilestoneScreen
 import io.github.chindeaone.collectiontracker.utils.render.screen.weight.ColeweightOverviewScreen
@@ -95,6 +96,10 @@ object GuiManager {
 
     fun openChangelog() {
         openScreen(::ChangelogScreen)
+    }
+
+    fun openFaq() {
+        openScreen(::FaqScreen)
     }
 
     fun openGuiTitlePositionEditor() {
