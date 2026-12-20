@@ -28,7 +28,7 @@ jobs:
         uses: strumwolf/delete-deployment-environment@v4.0.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          environment: ci
+          environment: snapshot-build
           onlyRemoveDeployments: true
 
   build:
