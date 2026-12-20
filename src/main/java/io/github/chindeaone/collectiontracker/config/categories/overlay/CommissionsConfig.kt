@@ -11,7 +11,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 class CommissionsConfig {
     @Expose
     @ConfigOption(
-        name = "Commissions Overlay",
+        name = "Commissions Display",
         desc = "Enable the commissions overlay."
     )
     @ConfigEditorBoolean

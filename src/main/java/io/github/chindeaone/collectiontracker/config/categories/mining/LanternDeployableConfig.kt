@@ -9,7 +9,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 class LanternDeployableConfig {
     @Expose
     @ConfigOption(
-        name = "Enable Lantern Deployable",
+        name = "Enable Lantern Deployable Display",
         desc = "Displays name and timer for the deployable."
     )
     @ConfigEditorBoolean

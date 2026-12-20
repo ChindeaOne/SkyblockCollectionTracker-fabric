@@ -6,7 +6,10 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class PrecisionMiningConfig {
     @Expose
-    @ConfigOption(name = "Precision Mining Highlight", desc = "")
+    @ConfigOption(
+        name = "Precision Mining Highlight",
+        desc = "Highlights the Precision Mining particle when it spawns."
+    )
     @ConfigEditorBoolean
     var enablePrecisionMiningHighlight: Boolean = false
 

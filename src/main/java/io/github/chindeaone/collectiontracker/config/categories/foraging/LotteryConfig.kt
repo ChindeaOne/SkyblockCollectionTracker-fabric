@@ -32,7 +32,10 @@ class LotteryConfig {
     var disableLotteryChatMessages: Boolean = false
 
     @Expose
-    @ConfigOption(name = "Hide Time Left", desc = "")
+    @ConfigOption(
+        name = "Hide Time Left",
+        desc = "Stops rendering the time left in the overlay."
+    )
     @ConfigEditorBoolean
     var hideLotteryTimeLeft: Boolean = false
 

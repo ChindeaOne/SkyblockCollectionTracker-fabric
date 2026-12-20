@@ -9,7 +9,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 class MiningStatsConfig {
     @Expose
     @ConfigOption(
-        name = "Mining Stats Overlay",
+        name = "Mining Stats Display",
         desc = "Enable the mining stats overlay.\n§eNote: Your mining stats (e.g. Mining Speed, Mining Fortune, etc.) must be §bvisible§e in the Stats tab widget!"
     )
     @ConfigEditorBoolean

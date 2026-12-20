@@ -17,7 +17,7 @@ class ConsumableConfig {
 
     @Expose
     @ConfigOption(
-        name = "Enable Overlay",
+        name = "Enable Consumable Display",
         desc = "Toggles an overlay that tracks mining consumables."
     )
     @ConfigEditorBoolean

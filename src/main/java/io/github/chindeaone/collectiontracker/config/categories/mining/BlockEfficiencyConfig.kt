@@ -11,7 +11,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 class BlockEfficiencyConfig {
     @Expose
     @ConfigOption(
-        name = "Enable Overlay",
+        name = "Block Efficiency Display",
         desc = "Toggles an overlay to show your block efficiency while mining."
     )
     @ConfigEditorBoolean
@@ -28,10 +28,10 @@ class BlockEfficiencyConfig {
     @Expose
     @ConfigOption(
         name = "Set Block Types",
-        desc = "Allows you to customize which block types are tracked for efficiency.\n§eNote: Disabled = all types. It's recommended to use this so it doesn't track stone/hard stone."
+        desc = "Allows you to customize which block types are tracked for efficiency.\n§eNote: Disabled = all types."
     )
     @ConfigEditorBoolean
-    var blockEfficiencyCustomBlocks: Boolean = false
+    var blockEfficiencyCustomBlocks: Boolean = true
 
     enum class BlockType(private val text: String) {
         BLOCKS("§9Blocks"),
@@ -63,7 +63,7 @@ class BlockEfficiencyConfig {
     @Expose
     @ConfigOption(
         name = "Show Total Blocks",
-        desc = "Shows how many blocks you've mined since the last reset.\n§eNote: Doesn't account for blocks affected by Mining Spread."
+        desc = "Shows how many blocks you've mined since the last reset.\n§eNote: Doesn't count blocks affected by Mining Spread."
     )
     @ConfigEditorBoolean
     var blockEfficiencyShowTotalBlocks: Boolean = true
@@ -81,8 +81,8 @@ class BlockEfficiencyConfig {
         name = "Idle Time Threshold",
         desc = "How much time (in seconds) of inactivity before the overlay resets the efficiency calculation."
     )
-    @ConfigEditorSlider(minValue = 0f, maxValue = 60f, minStep = 1f)
-    var blockEfficiencyIdleTimeThreshold: Float = 30f
+    @ConfigEditorSlider(minValue = 0f, maxValue = 300f, minStep = 1f)
+    var blockEfficiencyIdleTimeThreshold: Float = 60f
 
     @Expose
     @ConfigOption(

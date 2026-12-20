@@ -9,7 +9,7 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 class ForagingStatsConfig {
     @Expose
     @ConfigOption(
-        name = "Foraging Stats Overlay",
+        name = "Foraging Stats Display",
         desc = "Enable the foraging stats overlay.\n§eNote: Your foraging stats (e.g. Foraging Fortune, Sweep etc.) must be §bvisible§e in the Stats tab widget!"
     )
     @ConfigEditorBoolean

@@ -19,7 +19,7 @@ class FarmingweightColorConfig {
     @Expose
     @ConfigOption(
         name = "Set Custom Color",
-        desc = "§eNote: If both Coleweight and Farming Weight use animated chroma, Coleweight takes animation speed priority."
+        desc = "§eNote: If Coleweight and Farming Weight use animated chroma, Coleweight takes animation speed priority."
     )
     @ConfigEditorColour
     var customColor: ChromaColour = fromStaticRGB(0, 0, 0, 0)

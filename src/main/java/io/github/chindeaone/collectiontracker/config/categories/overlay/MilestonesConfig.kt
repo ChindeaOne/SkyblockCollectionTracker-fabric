@@ -13,7 +13,7 @@ class MilestonesConfig {
 
     @ConfigOption(
         name = "§eMilestones Info",
-        desc = "Show your progress towards your collection and skill milestones."
+        desc = "Show your progress towards your collection and skill milestones.\n§eNote: Use `/sct milestones` to open the milestones menu."
     )
     @ConfigEditorInfoText
     var info: Boolean = true

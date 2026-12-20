@@ -15,6 +15,14 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class Tracking {
     @Expose
+    @ConfigOption(
+        name = "§eTracking Info",
+        desc = "Use `/sct track <collection/skill>` to track a collection or skill."
+    )
+    @ConfigEditorBoolean
+    val info: Boolean = true
+
+    @Expose
     @ConfigOption(name = "Collection Overlay", desc = "")
     @Accordion
     var collectionConfig: CollectionConfig = CollectionConfig()
