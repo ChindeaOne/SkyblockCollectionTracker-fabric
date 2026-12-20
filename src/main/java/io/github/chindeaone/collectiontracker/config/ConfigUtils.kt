@@ -75,7 +75,7 @@ val beekeeperPosition: Position get() = modConfig.foraging.hotfConfig.beekeeperC
 val pickaxeAbilityPosition: Position get() = modConfig.mining.hotmConfig.pickaxeAbilityConfig.pickaxeAbilityPosition
 val axeAbilityPosition: Position get() = modConfig.foraging.hotfConfig.axeAbilityConfig.axeAbilityPosition
 val deployablePosition: Position get() = modConfig.mining.lanternDeployableConfig.deployablePosition
-val tempBuffPosition: Position get() = modConfig.mining.consumableConfig.consumablePosition
+val consumablePosition: Position get() = modConfig.mining.consumableConfig.consumablePosition
 val titlePosition: Position get() = modConfig.misc.titlePosition
 val multiOverlayPosition: Position get() = modConfig.tracking.multiCollectionConfig.multiOverlayPosition
 val coleweightTimerPosition: Position get() = modConfig.mining.coleweightConfig.coleweightTimerPosition
@@ -121,6 +121,7 @@ val deployableOutOfRangeWarning : Boolean get() = lanternDeployableConfig.deploy
 val consumableConfig: ConsumableConfig get() = miningConfig.consumableConfig
 val enableConsumableTracker: Boolean get() = consumableConfig.enableConsumableTracker
 val showConsumableExpiredTitle: Boolean get() = consumableConfig.showConsumableExpiredTitle
+val consumableChatNotification: Boolean get() = consumableConfig.consumableChatNotification
 
 // Mining Stats Config Accessors
 val miningStatsConfig: MiningStatsConfig get() = miningConfig.miningStatsConfig
@@ -467,6 +468,11 @@ object ConfigHelper {
     fun toggleConsumableExpiredTitle(): Boolean {
         consumableConfig.showConsumableExpiredTitle = !showConsumableExpiredTitle
         return showConsumableExpiredTitle
+    }
+
+    fun toggleConsumableChatNotification(): Boolean {
+        consumableConfig.consumableChatNotification = !consumableChatNotification
+        return consumableChatNotification
     }
 
     fun toggleForagingStats(): Boolean {

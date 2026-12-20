@@ -32,6 +32,14 @@ class ConsumableConfig {
     var showConsumableExpiredTitle: Boolean = false
 
     @Expose
+    @ConfigOption(
+        name = "Chat Notification",
+        desc = "Sends a clickable chat message when a mining consumable expires.\n§eClick on the message to open the Active Effects menu to update the consumable timer."
+    )
+    @ConfigEditorBoolean
+    var consumableChatNotification: Boolean = false
+
+    @Expose
     @ConfigLink(owner = ConsumableConfig::class, field = "enableConsumableTracker")
     var consumablePosition: Position = Position(400, 100)
 

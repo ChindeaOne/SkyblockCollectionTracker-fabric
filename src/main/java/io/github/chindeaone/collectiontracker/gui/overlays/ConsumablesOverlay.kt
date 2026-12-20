@@ -1,11 +1,13 @@
 package io.github.chindeaone.collectiontracker.gui.overlays
 
 import io.github.chindeaone.collectiontracker.ModLoader
+import io.github.chindeaone.collectiontracker.config.consumableChatNotification
 import io.github.chindeaone.collectiontracker.config.core.Position
 import io.github.chindeaone.collectiontracker.config.enableConsumableTracker
 import io.github.chindeaone.collectiontracker.config.showConsumableExpiredTitle
-import io.github.chindeaone.collectiontracker.config.tempBuffPosition
+import io.github.chindeaone.collectiontracker.config.consumablePosition
 import io.github.chindeaone.collectiontracker.utils.EpochMark.Companion.formatCompact
+import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
 import io.github.chindeaone.collectiontracker.utils.parser.ConsumableParser
 import io.github.chindeaone.collectiontracker.utils.parser.ConsumableParser.Consumables
 import io.github.chindeaone.collectiontracker.utils.render.RenderUtils.showTitle
@@ -18,7 +20,7 @@ class ConsumablesOverlay : AbstractOverlay() {
 
     override val overlayLabel: String = "Consumables"
 
-    override val position: Position get() = tempBuffPosition
+    override val position: Position get() = consumablePosition
 
     override val isEnabled: Boolean get() = enableConsumableTracker
 
@@ -46,21 +48,28 @@ class ConsumablesOverlay : AbstractOverlay() {
         val newLines = mutableListOf<String>()
 
         Consumables.entries.forEach { buff ->
-            processBuff(newLines, buff)
+            processConsumable(newLines, buff)
         }
 
         cachedLines = newLines
     }
 
-    private fun processBuff(lines: MutableList<String>, buff: Consumables) {
+    private fun processConsumable(lines: MutableList<String>, buff: Consumables) {
         val expireTime = ConsumableParser.getEndTime(buff) ?: return
         val isExpired = expireTime.isPassed
         val isActive = !isExpired
 
         val wasActive = activeStates.getOrDefault(buff, false)
 
-        if (wasActive && isExpired && showConsumableExpiredTitle) {
-            showTitle(Component.literal("${buff.overlayName} §cExpired!"))
+        if (wasActive && isExpired) {
+            if (showConsumableExpiredTitle) {
+                showTitle(Component.literal("${buff.overlayName} §cExpired!"))
+            }
+
+            if (consumableChatNotification) {
+                val message = "§e${buff.overlayName} §cExpired! Click here to open Active Effects to update the time."
+                ChatUtils.sendCommandComponent(message, "/effects")
+            }
         }
 
         activeStates[buff] = isActive

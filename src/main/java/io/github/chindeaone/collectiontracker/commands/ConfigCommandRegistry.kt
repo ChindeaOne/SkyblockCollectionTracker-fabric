@@ -132,6 +132,14 @@ object ConfigCommandRegistry {
                             1
                         }
                 )
+                .then(
+                    ClientCommands.literal("consumableChatNotification")
+                        .executes {
+                            val enabled = ConfigHelper.toggleConsumableChatNotification()
+                            ChatUtils.sendMessage("§eConsumable chat notification " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
 
                 // Foraging commands
                 .then(

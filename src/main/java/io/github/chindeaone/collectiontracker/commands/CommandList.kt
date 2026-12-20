@@ -159,7 +159,8 @@ object CommandList {
             CommandEntry("/sct toggle blockEfficiencyCustomBlocks", "Toggles the block efficiency custom tracked blocks."),
             CommandEntry("/sct toggle blockEfficiencyShowUptime", "Toggles the block efficiency uptime display."),
             CommandEntry("/sct toggle blockEfficiencyShowTotalBlocks", "Toggles the block efficiency total blocks display."),
-            CommandEntry("/sct toggle mineshaftCommissionAlert", "Toggles the mineshaft commission alert for Maniac Slayer and Corpse Looter commissions.")
+            CommandEntry("/sct toggle mineshaftCommissionAlert", "Toggles the mineshaft commission alert for Maniac Slayer and Corpse Looter commissions."),
+            CommandEntry("/sct toggle consumableChatNotification", "Toggles the mining consumable chat notification.")
         )
 
         val totalConfigPages = 1.coerceAtLeast(ceil(configToggleCommands.size / PAGE_SIZE.toDouble()).toInt())
