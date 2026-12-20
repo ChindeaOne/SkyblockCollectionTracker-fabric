@@ -17,7 +17,7 @@ abstract class GitVersion {
         }.standardOutput.asText.map { raw ->
             val tag = raw.trim()
             when {
-                tag.isEmpty() -> "2.0.0-dev"
+                tag.isEmpty() -> "2.8.0-snapshot"
                 else -> tag.removePrefix("v").substringBefore("+")
             }
         }

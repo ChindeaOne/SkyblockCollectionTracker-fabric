@@ -35,7 +35,7 @@ jobs:
     needs: [cleanup]
     if: github.event_name != 'release' && github.ref_type != 'tag'
     runs-on: ubuntu-latest
-    environment: ci
+    environment: snapshot-build
     steps:
       - name: checkout repository
         uses: actions/checkout@v7
@@ -64,10 +64,10 @@ jobs:
         run: ./gradlew :26.3:clean :26.3:build --no-daemon --stacktrace --no-build-cache
 
       # Multi version download
-      - name: Upload Development Build
+      - name: Upload Snapshot Build
         uses: actions/upload-artifact@v7
         with:
-          name: "Multi-version Development Build"
+          name: "Multi-version Snapshot Build"
           path: |
             versions/26.2/build/libs/*.jar
             versions/26.3/build/libs/*.jar

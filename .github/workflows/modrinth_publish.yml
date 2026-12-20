@@ -59,7 +59,7 @@ jobs:
 
           files: |
             release-assets/**/*${{ matrix.build-version }}*.jar
-            !release-assets/**/*-dev.jar
+            !release-assets/**/*-snapshot.jar
             !release-assets/**/*-sources.jar
             !release-assets/**/*-javadoc.jar
 

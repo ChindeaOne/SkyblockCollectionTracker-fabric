@@ -9,7 +9,6 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    environment: ci
     steps:
       - name: checkout repository
         uses: actions/checkout@v7
@@ -45,4 +44,4 @@ jobs:
             --draft \
             --title "SkyblockCollectionTracker ${{ github.ref_name }}"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
