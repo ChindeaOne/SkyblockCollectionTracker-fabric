@@ -78,8 +78,9 @@ enum class RotatingPerk(
                     HotmData.updateSkyMallFromChat(compactBuff)
                     pendingRotatingBuff = null
 
-                    if (disableSkyMallChatMessages) return false
                     if (enableSkyMall) {
+                        if (disableSkyMallChatMessages) return false
+
                         ChatUtils.sendMessage("§eNew ${perk.displayName} §ebuff§r: $compactBuff")
                         return false
                     }
@@ -90,8 +91,9 @@ enum class RotatingPerk(
                     HotfData.updateLotteryFromChat(compactBuff)
                     pendingRotatingBuff = null
 
-                    if (disableLotteryChatMessages) return false
                     if (enableLottery) {
+                        if (disableLotteryChatMessages) return false
+
                         ChatUtils.sendMessage("§eNew ${perk.displayName} §ebuff§r: $compactBuff")
                         return false
                     }
@@ -102,8 +104,9 @@ enum class RotatingPerk(
                     HotfData.updateBeekeeperFromChat(compactBuff)
                     pendingRotatingBuff = null
 
-                    if (disableBeekeeperChatMessages) return false
                     if (enableBeekeeper) {
+                        if (disableBeekeeperChatMessages) return false
+
                         ChatUtils.sendMessage("§eNew ${perk.displayName} §ebuff§r: $compactBuff")
                         return false
                     }
