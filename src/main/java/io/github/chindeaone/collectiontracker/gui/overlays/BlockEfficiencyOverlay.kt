@@ -1,6 +1,7 @@
 package io.github.chindeaone.collectiontracker.gui.overlays
 
 import io.github.chindeaone.collectiontracker.ModLoader
+import io.github.chindeaone.collectiontracker.config.blockEfficiencyInMiningIslandsOnly
 import io.github.chindeaone.collectiontracker.config.blockEfficiencyPosition
 import io.github.chindeaone.collectiontracker.config.blockEfficiencyPrecision
 import io.github.chindeaone.collectiontracker.config.blockEfficiencyShowTotalBlocks
@@ -10,6 +11,8 @@ import io.github.chindeaone.collectiontracker.config.core.Position
 import io.github.chindeaone.collectiontracker.config.enableBlockEfficiency
 import io.github.chindeaone.collectiontracker.utils.EpochMark.Companion.formatClock
 import io.github.chindeaone.collectiontracker.utils.world.BlockEfficiencyUtils
+import io.github.chindeaone.collectiontracker.utils.world.IslandTracker.currentMiningIsland
+import io.github.chindeaone.collectiontracker.utils.world.MiningMapping.miningIslands
 import kotlin.time.Duration
 
 class BlockEfficiencyOverlay: AbstractOverlay() {
@@ -20,6 +23,8 @@ class BlockEfficiencyOverlay: AbstractOverlay() {
     override val position: Position get() = blockEfficiencyPosition
 
     override val isEnabled: Boolean get() = enableBlockEfficiency
+
+    private val isIslandAllowed: Boolean get() = !blockEfficiencyInMiningIslandsOnly || miningIslands.contains((currentMiningIsland))
 
     override fun updateDimensions() {
         if (!isEnabled) return
@@ -35,7 +40,7 @@ class BlockEfficiencyOverlay: AbstractOverlay() {
         }
 
     private fun updateLinesIfNeeded() {
-        if (!isEnabled) {
+        if (!isIslandAllowed) {
             cachedLines = emptyList()
             return
         }

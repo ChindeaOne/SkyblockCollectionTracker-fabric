@@ -36,7 +36,7 @@ class CommissionsConfig {
     @Expose
     @ConfigOption(
         name = "Mineshaft Commission Alert",
-        desc = "Show a title when entering a Mineshaft while having an active §eManiac Slayer§f or §eCorpse Looter§f commission."
+        desc = "Show a title when entering a Mineshaft while having an active §bManiac Slayer§r or §bCorpse Looter§r commission."
     )
     @ConfigEditorBoolean
     var mineshaftCommissionAlert: Boolean = false

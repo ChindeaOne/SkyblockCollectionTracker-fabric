@@ -168,6 +168,7 @@ val hideSkyMallTimeLeft: Boolean get() = skyMallConfig.hideSkyMallTimeLeft
 // Block Efficiency Config Accessors
 val blockEfficiencyConfig: BlockEfficiencyConfig get() = miningConfig.blockEfficiencyConfig
 val enableBlockEfficiency: Boolean get() = blockEfficiencyConfig.enableBlockEfficiency
+val blockEfficiencyInMiningIslandsOnly: Boolean get() = blockEfficiencyConfig.blockEfficiencyInMiningIslandsOnly
 val blockEfficiencyPrecision: Float get() = blockEfficiencyConfig.blockEfficiencyPrecision
 val blockEfficiencyIdleTimeThreshold: Float get() = blockEfficiencyConfig.blockEfficiencyIdleTimeThreshold
 val blockEfficiencyUpdateInterval: Float get() = blockEfficiencyConfig.blockEfficiencyUpdateInterval
@@ -648,6 +649,11 @@ object ConfigHelper {
     fun toggleBlockEfficiency(): Boolean {
         blockEfficiencyConfig.enableBlockEfficiency = !enableBlockEfficiency
         return enableBlockEfficiency
+    }
+
+    fun toggleBlockEfficiencyOnlyOnMiningIslands(): Boolean {
+        blockEfficiencyConfig.blockEfficiencyInMiningIslandsOnly = !blockEfficiencyInMiningIslandsOnly
+        return blockEfficiencyInMiningIslandsOnly
     }
 
     fun toggleBlockEfficiencyCollectionTrackingOnly(): Boolean {

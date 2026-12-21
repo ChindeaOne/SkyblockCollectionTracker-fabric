@@ -423,6 +423,14 @@ object ConfigCommandRegistry {
                         }
                 )
                 .then(
+                    ClientCommands.literal("blockEfficiencyOnlyOnMiningIslands")
+                        .executes {
+                            val enabled = ConfigHelper.toggleBlockEfficiencyOnlyOnMiningIslands()
+                            ChatUtils.sendMessage("§eBlock efficiency overlay in mining islands only " + if (enabled) "§aenabled." else "§cdisabled.")
+                            1
+                        }
+                )
+                .then(
                     ClientCommands.literal("blockEfficiencyCollectionTrackingOnly")
                         .executes {
                             val enabled = ConfigHelper.toggleBlockEfficiencyCollectionTrackingOnly()

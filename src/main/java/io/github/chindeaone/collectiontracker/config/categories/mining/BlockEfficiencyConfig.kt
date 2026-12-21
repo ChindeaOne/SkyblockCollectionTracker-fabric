@@ -19,6 +19,14 @@ class BlockEfficiencyConfig {
 
     @Expose
     @ConfigOption(
+        name = "Mining Islands Only",
+        desc = "Show the block efficiency overlay only on Mining Islands."
+    )
+    @ConfigEditorBoolean
+    var blockEfficiencyInMiningIslandsOnly: Boolean = false
+
+    @Expose
+    @ConfigOption(
         name = "Adapt to Collection Tracking",
         desc = "When tracking one or more collections, track block efficiency only for blocks that contribute to those collections.\n§eNote: This takes priority over the block types below."
     )
