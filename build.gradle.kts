@@ -2,7 +2,6 @@ plugins {
     id("com.gradleup.shadow") version "9.6.1"
     id("net.fabricmc.fabric-loom")
     kotlin("jvm") version "2.5.0"
-    id("com.google.devtools.ksp") version "2.3.15"
     kotlin("plugin.serialization") version "2.5.0"
 }
 
