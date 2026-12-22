@@ -692,19 +692,19 @@ object ConfigHelper {
 
     fun switchHotmLoadout(name: String) {
         hotmConfig.activeLoadoutName = name
-        hotmConfig.loadouts.getOrPut(name) { HotmLoadout() }
+        val _ = hotmConfig.loadouts.getOrPut(name) { HotmLoadout() }
     }
 
     fun switchHotfLoadout(name: String) {
         hotfConfig.activeLoadoutName = name
-        hotfConfig.loadouts.getOrPut(name) { HotfLoadout() }
+        val _ = hotfConfig.loadouts.getOrPut(name) { HotfLoadout() }
     }
 
     fun renameHotmLoadout(slotIndex: Int, newName: String) {
         val entries = hotmConfig.loadouts.entries.toList()
         if (slotIndex !in entries.indices) return
 
-        val (oldName, loadout) = entries[slotIndex]
+        val [oldName, loadout] = entries[slotIndex]
         if (oldName == newName) return
 
         if (hotmConfig.activeLoadoutName == oldName) {
@@ -712,7 +712,7 @@ object ConfigHelper {
         }
 
         val updatedMap = LinkedHashMap<String, HotmLoadout>()
-        for ((index, entry) in entries.withIndex()) {
+        for ([index, entry] in entries.withIndex()) {
             if (index == slotIndex) {
                 updatedMap[newName] = loadout
             } else {
@@ -726,7 +726,7 @@ object ConfigHelper {
         val entries = hotfConfig.loadouts.entries.toList()
         if (slotIndex !in entries.indices) return
 
-        val (oldName, loadout) = entries[slotIndex]
+        val [oldName, loadout] = entries[slotIndex]
         if (oldName == newName) return
 
         if (hotfConfig.activeLoadoutName == oldName) {
@@ -734,7 +734,7 @@ object ConfigHelper {
         }
 
         val updatedMap = LinkedHashMap<String, HotfLoadout>()
-        for ((index, entry) in entries.withIndex()) {
+        for ([index, entry] in entries.withIndex()) {
             if (index == slotIndex) {
                 updatedMap[newName] = loadout
             } else {

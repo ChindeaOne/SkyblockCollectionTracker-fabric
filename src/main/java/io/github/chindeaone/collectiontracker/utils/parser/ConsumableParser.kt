@@ -85,7 +85,7 @@ object ConsumableParser {
         val remainingLine = ItemUtils.getTooltipLines(stack).firstOrNull { "Remaining" in it } ?: return null
 
         val match = REMAINING_TIME_REGEX.find(remainingLine) ?: return null
-        val (hoursStr, minutesStr, secondsStr) = match.destructured
+        val [hoursStr, minutesStr, secondsStr] = match.destructured
 
         val seconds = secondsStr.toIntOrNull() ?: 0
         val minutes = minutesStr.toIntOrNull() ?: 0
@@ -114,7 +114,7 @@ object ConsumableParser {
     fun resumeDurations() {
         val durations = pausedDurations ?: return
 
-        durations.forEach { (buff, remaining) ->
+        durations.forEach { [buff, remaining] ->
             endTimes[buff] = remaining.fromNow()
         }
 

@@ -192,7 +192,7 @@ object CollectionParser {
     private fun handleCollectionSession(): String {
         if (TrackingRates.collectionMade <= 0) return "${formatCollectionName(collection)} (session): Calculating..."
 
-        val (convertedAmount, indicator) = getCompactedCollection(TrackingRates.collectionMade)
+        val [convertedAmount, indicator] = getCompactedCollection(TrackingRates.collectionMade)
         val formatted = formatDouble(convertedAmount)
 
         return "${formatCollectionName(collection)} (session): $formatted$indicator"
@@ -201,7 +201,7 @@ object CollectionParser {
     private fun handleCollectionRate(): String {
         if (TrackingRates.collectionRate <= 0) return "Coll/h: Calculating..."
 
-        val (convertedRate, indicator) = getCompactedCollection(TrackingRates.collectionRate)
+        val [convertedRate, indicator] = getCompactedCollection(TrackingRates.collectionRate)
         val formatted = formatDouble(convertedRate)
 
         return "Coll/h: $formatted$indicator"
@@ -448,7 +448,7 @@ object CollectionParser {
             return "${formatCollectionName(coll)} (session): Calculating..."
         }
 
-        val (convertAmount, indicator) = getCompactedCollection(MultiTrackingRates.collectionMade.getOrDefault(coll, 0L), coll)
+        val [convertAmount, indicator] = getCompactedCollection(MultiTrackingRates.collectionMade.getOrDefault(coll, 0L), coll)
         val formatted = formatDouble(convertAmount)
 
         val suffix = when {
@@ -466,7 +466,7 @@ object CollectionParser {
             return "${formatCollectionName(coll)} Coll/h: Calculating..."
         }
 
-        val (convertedRate, indicator) = getCompactedCollection(MultiTrackingRates.collectionRate.getOrDefault(coll, 0L), coll)
+        val [convertedRate, indicator] = getCompactedCollection(MultiTrackingRates.collectionRate.getOrDefault(coll, 0L), coll)
         val formatted = formatDouble(convertedRate)
 
         val suffix = when {

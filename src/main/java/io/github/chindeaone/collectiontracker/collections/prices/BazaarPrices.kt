@@ -71,7 +71,7 @@ object BazaarPrices {
         val jsonObject = JsonParser.parseString(json).getAsJsonObject()
 
         if (type == "normal") {
-            for ((_, value) in jsonObject.entrySet()) {
+            for ([_, value] in jsonObject.entrySet()) {
                 val prices = value.getAsJsonObject()
                 multiBaseInstantBuy[collection] = prices.get("INSTANT_BUY").asDouble
                 multiBaseInstantSell[collection] = prices.get("INSTANT_SELL").asDouble

@@ -53,21 +53,21 @@ object BlockOutline {
 
         // 2nd previous waypoint -> red (only if we have approached at least 2)
         if (currentIndex >= 2) {
-            val (label, pos) = allWaypoints[currentIndex - 2]
+            val [label, pos] = allWaypoints[currentIndex - 2]
             renderBlockOutline(pos, camera, 255, 0)
             renderText(pos, label, camera, Colors.RED.color)
         }
 
         // previous waypoint -> yellow (only if we have approached at least 1)
         if (currentIndex >= 1 && currentIndex - 1 < allWaypoints.size) {
-            val (label, pos) = allWaypoints[currentIndex - 1]
+            val [label, pos] = allWaypoints[currentIndex - 1]
             renderBlockOutline(pos, camera, 255, 255)
             renderText(pos, label, camera, Colors.YELLOW.color)
         }
 
         // current target waypoint -> green
         if (currentIndex < allWaypoints.size) {
-            val (label, pos) = allWaypoints[currentIndex]
+            val [label, pos] = allWaypoints[currentIndex]
             renderBlockOutline(pos, camera, 0, 255)
             renderText(pos, label, camera, Colors.GREEN.color)
             drawLinetoBlock(pos, camera)

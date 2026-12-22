@@ -55,7 +55,7 @@ object FetchBazaarPrice {
 
                 val jsonObject = JsonParser.parseString(response.body()).asJsonObject
 
-                for ((collectionId, wrapperElement) in jsonObject.entrySet()) {
+                for ([collectionId, wrapperElement] in jsonObject.entrySet()) {
                     val typeWrapper = wrapperElement.asJsonObject
 
                     val typeEntry = typeWrapper.entrySet().firstOrNull() ?: continue

@@ -26,7 +26,7 @@ abstract class BaseWeightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, 
 
     override val contentHeight: Int
         get() {
-            val (left, right) = getCategories()
+            val [left, right] = getCategories()
             val rows = maxOf(left.size, right.size)
             return rows * (widgetHeight + verticalGap)
         }
@@ -69,7 +69,7 @@ abstract class BaseWeightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, 
     }
 
     private fun buildCategoryCards() {
-        val (leftCategories, rightCategories) = getCategories()
+        val [leftCategories, rightCategories] = getCategories()
 
         leftCategories.forEachIndexed { i, cat ->
             val y = contentTop + verticalGap + i * (widgetHeight + verticalGap) - scrollOffset

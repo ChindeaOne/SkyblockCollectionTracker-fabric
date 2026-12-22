@@ -19,7 +19,7 @@ object FetchCollectionList {
                 if (response.statusCode() == 200) {
                     val json = JsonParser.parseString(response.body()).asJsonObject
 
-                    for ((category, itemsArray) in json.entrySet()) {
+                    for ([category, itemsArray] in json.entrySet()) {
                         val items = LinkedHashSet<String>()
                         for (item in itemsArray.asJsonArray) {
                             items.add(item.asString)

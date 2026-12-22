@@ -41,7 +41,7 @@ class MilestoneScreen(oldScreen: AbstractContainerScreen<*>?): BaseMilestoneScre
             Page.SKILLS -> SkillUtils.skillList.sorted()
         }
 
-        entries.forEachIndexed { index, entry ->
+        entries.forEachIndexed { index, (val name, val value, val isTotal) ->
             val y = contentTop + index * rowHeight - scrollOffset
 
             if (y + 10 < contentTop || y > contentBottom - 10) {
@@ -53,7 +53,7 @@ class MilestoneScreen(oldScreen: AbstractContainerScreen<*>?): BaseMilestoneScre
                 y + 2,
                 16,
                 16,
-                { if (entry.isTotal) Component.literal("✓").withColor(Colors.GREEN.color) else Component.empty() }
+                { if (isTotal) Component.literal("✓").withColor(Colors.GREEN.color) else Component.empty() }
             ) {
                 updateEntry(index, isTotal = !entries[index].isTotal)
             }
@@ -63,13 +63,13 @@ class MilestoneScreen(oldScreen: AbstractContainerScreen<*>?): BaseMilestoneScre
                 y,
                 110,
                 20,
-                entry.name,
+                name,
                 dropdownEntries
             ) {
                 updateEntry(index, name = it)
             }
 
-            val valueBox = createInputBox(entry.value, valueColumnX - 35, y, "Milestone Value").apply {
+            val valueBox = createInputBox(value, valueColumnX - 35, y, "Milestone Value").apply {
                 setResponder { updateEntry(index, value = it) }
             }
 
@@ -81,11 +81,11 @@ class MilestoneScreen(oldScreen: AbstractContainerScreen<*>?): BaseMilestoneScre
             entryWidgets += MilestoneWidgets(totalButton, nameDropdown, valueBox, removeButton)
         }
 
-        entryWidgets.forEach { widgets ->
-            addRenderableWidget(widgets.total)
-            addRenderableWidget(widgets.name)
-            addRenderableWidget(widgets.value)
-            addRenderableWidget(widgets.remove)
+        entryWidgets.forEach { (val total, val name, val value, val remove) ->
+            addRenderableWidget(total)
+            addRenderableWidget(name)
+            addRenderableWidget(value)
+            addRenderableWidget(remove)
         }
     }
 

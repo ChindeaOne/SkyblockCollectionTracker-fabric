@@ -51,7 +51,7 @@ abstract class BaseLeaderboardScreen(oldScreen: AbstractContainerScreen<*>?): Ba
         collectionEntries.clear()
         skillEntries.clear()
 
-        leaderboardPositions.forEach { (name, position) ->
+        leaderboardPositions.forEach { [name, position] ->
             val entry = Entry(name, position.toString())
 
             if (CollectionsManager.isValidCollection(name)) {
@@ -91,12 +91,12 @@ abstract class BaseLeaderboardScreen(oldScreen: AbstractContainerScreen<*>?): Ba
             return
         }
 
-        val collectionPositions = filledCollections.mapNotNull { entry ->
-            NumbersUtils.parseValue(entry.position)?.let { entry.name to it.toInt() }
+        val collectionPositions = filledCollections.mapNotNull { (val name, val position) ->
+            NumbersUtils.parseValue(position)?.let { name to it.toInt() }
         }
 
-        val skillPositions = filledSkills.mapNotNull { entry ->
-            NumbersUtils.parseValue(entry.position)?.let { entry.name to it.toInt() }
+        val skillPositions = filledSkills.mapNotNull { (val name, val position) ->
+            NumbersUtils.parseValue(position)?.let { name to it.toInt() }
         }
 
         val positions = (collectionPositions + skillPositions).toMap()

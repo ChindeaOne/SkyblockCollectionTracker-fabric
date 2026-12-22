@@ -23,17 +23,17 @@ class RiftweightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, playerNam
     override val widgetBgColor get() = ScreenColors.RIFTWEIGHT_WIDGET_BG.color
 
     override fun getCategories(): Pair<List<WeightCategory>, List<WeightCategory>> {
-        val cards = storage.breakdown.mapIndexed { index, entry ->
+        val cards = storage.breakdown.mapIndexed { index, (val name, val weight) ->
             index to WeightCategory(
-                title = entry.name,
-                total = entry.weight,
+                title = name,
+                total = weight,
                 entries = mapOf(
                     "total" to totalWeight,
-                    entry.name to entry.weight
+                    name to weight
                 )
             )
         }
-        val (left, right) = cards.partition { (index, _) -> index % 2 == 0 }
+        val [left, right] = cards.partition { [index, _] -> index % 2 == 0 }
         return left.map { it.second } to right.map { it.second }
     }
 

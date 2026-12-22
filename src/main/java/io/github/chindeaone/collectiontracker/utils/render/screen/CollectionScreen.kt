@@ -42,7 +42,7 @@ class CollectionScreen(private val collectionList: List<String>, private val onC
 
                 ChatUtils.sendMessage("§eCustom collection values set:")
 
-                values.forEach { (name, value) ->
+                values.forEach { [name, value] ->
                     val displayName = StringUtils.formatCollectionName(name).toColor()
                     val formattedValue = NumbersUtils.formatLong(value)
                     val component = Component.literal(" §7- §f")
@@ -94,7 +94,7 @@ class CollectionScreen(private val collectionList: List<String>, private val onC
     override fun extractRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         super.extractRenderState(context, mouseX, mouseY, a)
 
-        map.forEach { (name, box) ->
+        map.forEach { [name, box] ->
             val displayName = StringUtils.formatCollectionName(name)
             context.text(
                 MinecraftUtils.font,

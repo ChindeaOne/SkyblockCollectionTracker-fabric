@@ -235,7 +235,7 @@ class ConfigManager {
     }
 
     fun startAutoSave() {
-        fixedRateTimer("sct-auto-save", daemon = true, initialDelay = 60_000L, period = 60_000L) {
+        val _ = fixedRateTimer("sct-auto-save", daemon = true, initialDelay = 60_000L, period = 60_000L) {
             save()
         }
     }

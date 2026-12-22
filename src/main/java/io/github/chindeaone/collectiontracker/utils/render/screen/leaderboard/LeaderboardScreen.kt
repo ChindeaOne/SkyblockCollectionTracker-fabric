@@ -38,7 +38,7 @@ class LeaderboardScreen(oldScreen: AbstractContainerScreen<*>?): BaseLeaderboard
             Page.SKILLS -> SkillUtils.skillList.sorted()
         }
 
-        entries.forEachIndexed { index, entry ->
+        entries.forEachIndexed { index, (val name, val position) ->
             val y = contentTop + index * rowHeight - scrollOffset
 
             if (y + 10 < contentTop || y > contentBottom - 10) {
@@ -50,13 +50,13 @@ class LeaderboardScreen(oldScreen: AbstractContainerScreen<*>?): BaseLeaderboard
                 y,
                 110,
                 20,
-                entry.name,
+                name,
                 dropdownEntries
             ) {
                 updateEntry(index, name = it)
             }
 
-            val positionBox = createInputBox(entry.position, valueColumnX - 35, y, "Position").apply {
+            val positionBox = createInputBox(position, valueColumnX - 35, y, "Position").apply {
                 setResponder { updateEntry(index, position = it) }
             }
 
@@ -68,10 +68,10 @@ class LeaderboardScreen(oldScreen: AbstractContainerScreen<*>?): BaseLeaderboard
             entryWidgets += LeaderboardWidgets(nameDropdown, positionBox, removeButton)
         }
 
-        entryWidgets.forEach { widgets ->
-            addRenderableWidget(widgets.name)
-            addRenderableWidget(widgets.position)
-            addRenderableWidget(widgets.remove)
+        entryWidgets.forEach { (val name, val position, val remove) ->
+            addRenderableWidget(name)
+            addRenderableWidget(position)
+            addRenderableWidget(remove)
         }
     }
 

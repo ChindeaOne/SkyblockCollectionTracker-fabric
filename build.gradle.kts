@@ -1,9 +1,8 @@
 plugins {
     id("com.gradleup.shadow") version "9.6.1"
     id("net.fabricmc.fabric-loom")
-    kotlin("jvm") version "2.4.21"
-    id("com.google.devtools.ksp") version "2.3.13"
-    kotlin("plugin.power-assert") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    id("com.google.devtools.ksp") version "2.3.15"
 }
 
 val gitVersion = objects.newInstance(sct.GitVersion::class)
@@ -18,7 +17,14 @@ base {
 repositories {
     mavenCentral()
 
-    maven("https://jitpack.io")
+    exclusiveContent {
+        forRepository {
+            maven("https://jitpack.io")
+        }
+        filter {
+            includeGroup("com.github.ChindeaOne")
+        }
+    }
 
     // Fabric
     exclusiveContent {
@@ -74,13 +80,6 @@ repositories {
         }
     }
 
-    maven {
-        url = uri("https://maven.notenoughupdates.org/releases")
-        content {
-            includeGroup("org.notenoughupdates.moulconfig")
-        }
-    }
-
     // Modrinth
     exclusiveContent {
         forRepository {
@@ -115,7 +114,7 @@ dependencies {
 
     implementation("com.terraformersmc:modmenu:${project.property("mod_menu_version")}")
 
-    implementation("maven.modrinth:l6YH9Als:RH6bRLqh") // spark
+    runtimeOnly("maven.modrinth:l6YH9Als:RH6bRLqh") // spark
 
     shadowImpl("org.notenoughupdates.moulconfig:modern-${project.property("moulconfig_version")}") {
         exclude(group = "org.jetbrains.kotlin")
@@ -128,9 +127,10 @@ dependencies {
 kotlin {
     sourceSets.all {
         languageSettings {
-            languageVersion = "2.4"
+            languageVersion = "2.5"
         }
     }
+    jvmToolchain(25)
 }
 
 tasks.processResources {
@@ -152,9 +152,6 @@ tasks.processResources {
 
 tasks.withType<JavaCompile>().configureEach {
     options.release.set(25)
-}
-
-tasks.withType(JavaCompile::class) {
     options.encoding = "UTF-8"
 }
 

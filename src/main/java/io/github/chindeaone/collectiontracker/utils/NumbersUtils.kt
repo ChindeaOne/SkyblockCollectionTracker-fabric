@@ -54,7 +54,7 @@ object NumbersUtils {
         var found = false
 
         for (match in regex.findAll(normalizedInput)) {
-            val (valueString, unitString) = match.destructured
+            val [valueString, unitString] = match.destructured
             val value = valueString.toLong()
 
             seconds += when (unitString[0]) {

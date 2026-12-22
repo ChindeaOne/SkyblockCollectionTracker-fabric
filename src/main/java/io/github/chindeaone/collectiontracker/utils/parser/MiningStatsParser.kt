@@ -71,7 +71,7 @@ object MiningStatsParser {
                         line.contains("Dwarven Metal Fortune") ||
                         line.contains("Block Fortune") -> processFortuneLine(line, ctx)
                 else -> {
-                    statsMap.forEach { (key, stat) ->
+                    statsMap.forEach { [key, stat] ->
                         if (line.contains(key)) {
                             stat.parse(line)
                         }

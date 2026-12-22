@@ -22,7 +22,7 @@ object CollectionList {
         val categories = CollectionsManager.collections.entries
 
         val pages = ArrayList<Page>()
-        for ((category, value) in categories) {
+        for ([category, value] in categories) {
             val color = categoryColors[category]!!
 
             val allCollections = ArrayList(value)
@@ -42,9 +42,9 @@ object CollectionList {
         val totalPages = pages.size
         val page = page.coerceIn(1, totalPages)
 
-        val current = pages[page - 1]
+        (val category, val color, val collections) = pages[page - 1]
 
-        ChatUtils.sendCategoryPage(current.category, current.color, current.collections, page, totalPages)
+        ChatUtils.sendCategoryPage(category, color, collections, page, totalPages)
     }
 
     private fun getCategoryColors(): MutableMap<String, Int> {
@@ -64,7 +64,7 @@ object CollectionList {
 
         var pageIndex = 1
 
-        for ((category, value) in collectionsMap) {
+        for ([category, value] in collectionsMap) {
             val allCollections = ArrayList(value)
 
             val pagesForThisCategory = 1.coerceAtLeast(ceil(allCollections.size / PAGE_SIZE.toDouble()).toInt())

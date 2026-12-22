@@ -119,7 +119,7 @@ object ColorUtils {
     private fun parseColorMap(json: JsonObject, key: String): Map<String, Int>? {
         val obj = json.get(key)?.takeIf { it.isJsonObject }?.asJsonObject ?: return null
         val result = mutableMapOf<String, Int>()
-        for ((k, elem) in obj.entrySet()) {
+        for ([k, elem] in obj.entrySet()) {
             val intVal = if (elem.isJsonPrimitive) {
                 val prim = elem.asJsonPrimitive
                 if (prim.isNumber) prim.asInt else prim.asString.toIntOrNull()

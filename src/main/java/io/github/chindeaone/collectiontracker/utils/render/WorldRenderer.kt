@@ -164,8 +164,8 @@ object WorldRenderer {
             setupDynamicTransforms(draw.alphaMultiplier)
         )
 
-        draw.uniform?.let { uniform ->
-            renderPass.setUniform(uniform.name, uniform.buffer)
+        draw.uniform?.let { (val name, val buffer) ->
+            renderPass.setUniform(name, buffer)
         }
 
         //~ if 26.3 'bindTexture' -> 'setUniform' as _

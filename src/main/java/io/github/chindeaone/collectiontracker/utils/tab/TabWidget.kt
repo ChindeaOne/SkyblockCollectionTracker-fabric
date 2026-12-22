@@ -366,14 +366,14 @@ enum class TabWidget(headerRegex: String) {
 
             val separators = ArrayList<Pair<Int, TabWidget>>(entries.size)
 
-            for ((index, line) in tabLines.withIndex()) {
+            for ([index, line] in tabLines.withIndex()) {
                 entries.firstOrNull { it.pattern.matches(line) }?.let {
                     separators += index to it
                 }
             }
 
             for (i in separators.indices) {
-                val (start, widget) = separators[i]
+                val [start, widget] = separators[i]
                 val end = separators.getOrNull(i + 1)?.first ?: tabLines.size
 
                 val out = ArrayList<String>(11)

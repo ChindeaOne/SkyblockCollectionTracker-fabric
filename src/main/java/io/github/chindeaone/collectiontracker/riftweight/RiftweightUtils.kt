@@ -91,7 +91,7 @@ object RiftweightUtils {
 
     private fun displayRiftweightLeaderboard(position: Int) {
         val leaderboard = RiftweightManager.storage.tempLeaderboard
-        val (start, end) = if (position <= 100) {
+        val [start, end] = if (position <= 100) {
             0 to minOf(position, leaderboard.size)
         } else {
             val startIndex = minOf(position - 15, leaderboard.size)

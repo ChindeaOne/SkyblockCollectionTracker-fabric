@@ -54,8 +54,8 @@ object RiftweightManager {
         storage = if (isTop) {
             storage.copy(
                 leaderboard = list,
-                leaderboardRanks = list.withIndex().associate {
-                    it.value.name.lowercase() to (it.index + 1)
+                leaderboardRanks = list.withIndex().associate { (val index, val value) ->
+                    value.name.lowercase() to (index + 1)
                 }
             )
         } else {
@@ -67,7 +67,7 @@ object RiftweightManager {
         val obj = JsonParser.parseString(data).asJsonObject
         val colorMap = mutableMapOf<String, String>()
 
-        for ((name, color) in obj.entrySet()) {
+        for ([name, color] in obj.entrySet()) {
             colorMap[name.lowercase()] = color.asString
         }
 

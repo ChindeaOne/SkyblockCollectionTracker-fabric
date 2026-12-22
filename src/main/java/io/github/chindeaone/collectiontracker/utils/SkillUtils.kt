@@ -33,9 +33,8 @@ object SkillUtils {
         if (apiValues.isEmpty()) return
         synchronized(SKILL_VALUES) {
             synchronized(SKILL_LEVELS) {
-                for (entry in apiValues.entries) {
-                    val skill = fromDisplayName(entry.key)
-                    val value = entry.value
+                for ((key, value) in apiValues) {
+                    val skill = fromDisplayName(key)
                     if (skill != null) {
                         val level = getLevelFromXp(skill, value)
                         SKILL_VALUES[skill] = value

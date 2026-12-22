@@ -55,7 +55,7 @@ abstract class BaseMilestoneScreen(oldScreen: AbstractContainerScreen<*>?): Base
         collectionEntries.clear()
         skillEntries.clear()
 
-        milestones.forEach { (name, milestone) ->
+        milestones.forEach { [name, milestone] ->
             val entry = Entry(
                 name,
                 NumbersUtils.formatLong(milestone.target),
@@ -101,24 +101,24 @@ abstract class BaseMilestoneScreen(oldScreen: AbstractContainerScreen<*>?): Base
 
         val currentMilestones = milestones
 
-        val collectionMilestones = filledCollections.mapNotNull { entry ->
-            NumbersUtils.parseValue(entry.value)?.let { target ->
-                val progress = currentMilestones[entry.name]?.progress ?: 0L
-                entry.name to Milestone(
+        val collectionMilestones = filledCollections.mapNotNull { (val name, val value, val isTotal) ->
+            NumbersUtils.parseValue(value)?.let { target ->
+                val progress = currentMilestones[name]?.progress ?: 0L
+                name to Milestone(
                     target = target,
-                    isTotal = entry.isTotal,
-                    progress = if (entry.isTotal) 0L else progress
+                    isTotal = isTotal,
+                    progress = if (isTotal) 0L else progress
                 )
             }
         }
 
-        val skillMilestones = filledSkills.mapNotNull { entry ->
-            NumbersUtils.parseValue(entry.value)?.let { target ->
-                val progress = currentMilestones[entry.name]?.progress ?: 0L
-                entry.name to Milestone(
+        val skillMilestones = filledSkills.mapNotNull { (val name, val value, val isTotal) ->
+            NumbersUtils.parseValue(value)?.let { target ->
+                val progress = currentMilestones[name]?.progress ?: 0L
+                name to Milestone(
                     target = target,
-                    isTotal = entry.isTotal,
-                    progress = if (entry.isTotal) 0L else progress
+                    isTotal = isTotal,
+                    progress = if (isTotal) 0L else progress
                 )
             }
         }

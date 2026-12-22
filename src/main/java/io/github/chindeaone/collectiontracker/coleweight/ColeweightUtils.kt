@@ -80,7 +80,7 @@ object ColeweightUtils {
 
     private fun displayColeweightLeaderboard(position: Int) {
         val leaderboard = ColeweightManager.storage.tempLeaderboard
-        val (start, end) = if (position <= 100) {
+        val [start, end] = if (position <= 100) {
             0 to minOf(position, leaderboard.size)
         } else {
             val startIndex = minOf(position - 15, leaderboard.size)
@@ -89,12 +89,12 @@ object ColeweightUtils {
         }
         val subList = leaderboard.subList(start, end)
 
-        subList.forEachIndexed { index, entry ->
+        subList.forEachIndexed { index, (val name, val coleweight) ->
             val rank = start + index + 1
-            val isMe = entry.name.equals(PlayerData.playerName, ignoreCase = true)
+            val isMe = name.equals(PlayerData.playerName, ignoreCase = true)
             val message = Component.empty()
-                .append(getRankComponent(rank, isMe, entry.name))
-                .append(" §a${entry.name}: §b${entry.coleweight}")
+                .append(getRankComponent(rank, isMe, name))
+                .append(" §a$name: §b$coleweight")
             ChatUtils.sendComponent(message)
         }
     }

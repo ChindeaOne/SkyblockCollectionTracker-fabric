@@ -57,7 +57,7 @@ object ColeweightManager {
         val obj = root.getAsJsonObject(name)
         val entries = mutableMapOf<String, Float>()
 
-        for ((k, v) in obj.entrySet()) {
+        for ([k, v] in obj.entrySet()) {
             entries[k] = v.asFloat
         }
         return entries
@@ -67,7 +67,7 @@ object ColeweightManager {
         val obj = JsonParser.parseString(data).asJsonObject
         val colorMap = mutableMapOf<String, String>()
 
-        for ((name, color) in obj.entrySet()) {
+        for ([name, color] in obj.entrySet()) {
             colorMap[name.lowercase()] = color.asString
         }
 

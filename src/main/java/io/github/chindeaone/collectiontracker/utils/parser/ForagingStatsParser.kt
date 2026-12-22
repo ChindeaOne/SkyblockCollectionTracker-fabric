@@ -63,7 +63,7 @@ object ForagingStatsParser {
                         line.contains("Mangrove Fortune") ||
                         line.contains("Helix Fortune") -> processFortuneLine(line, ctx, false)
                 else -> {
-                    statMap.forEach { (key, stat) ->
+                    statMap.forEach { [key, stat] ->
                         if (line.contains(key)) {
                             stat.parse(line)
                         }
@@ -217,7 +217,7 @@ private class ForagingContext(
 
         val showDetailed = showDetailedForagingFortune
 
-        if (!specificFortuneName.isEmpty()) {
+        if (specificFortuneName.isNotEmpty()) {
             var base = "§a$specificFortuneName: §6$symbol$total$stackDisplay"
             if (showDetailed) {
                 base += " §7(§6$globalFortune §7+ $specificColor$baseSpecific"
@@ -232,7 +232,7 @@ private class ForagingContext(
             return base
         }
 
-        if (!lastDisplayedSpecificFortune.isEmpty()) {
+        if (lastDisplayedSpecificFortune.isNotEmpty()) {
             var base = "§a$lastDisplayedSpecificFortune: §6$symbol$total$stackDisplay"
             if (showDetailed) {
                 base += " §7(§6$globalFortune §7+ $lastDisplayedFortuneColor$lastDisplayedSpecificFortuneValue"

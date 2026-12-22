@@ -119,13 +119,13 @@ object WaypointsUtils {
             )
         )
 
-        val enabledIndex = routes.indexOfFirst {
-            it.enabled && !it.wasEnabled
+        val enabledIndex = routes.indexOfFirst { (val enabled, val wasEnabled) ->
+            enabled && !wasEnabled
         }
 
         if (enabledIndex != -1) {
-            val otherEnabled = routes.withIndex().any {
-                it.index != enabledIndex && it.value.wasEnabled
+            val otherEnabled = routes.withIndex().any { (val index, val value) ->
+                index != enabledIndex && value.wasEnabled
             }
 
             if (otherEnabled) {

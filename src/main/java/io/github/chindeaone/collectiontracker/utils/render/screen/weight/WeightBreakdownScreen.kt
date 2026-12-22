@@ -54,7 +54,7 @@ class WeightBreakdownScreen(
         val midpoint = (entries.size + 1) / 2
 
         context.scissor(panelLeft, contentTop, panelRight, contentBottom) {
-            entries.entries.forEachIndexed { index, (name, value) ->
+            entries.entries.forEachIndexed { index, [name, value] ->
                 val column = if (index < midpoint) 0 else 1
                 val row = if (index < midpoint) index else index - midpoint
 
