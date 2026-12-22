@@ -38,7 +38,7 @@ jobs:
       - name: "Stonecutter: set active to ${{ matrix.version }}"
         run: ./gradlew stonecutterSwitchTo${{ matrix.version }} --no-daemon --stacktrace
       - name: Build ${{ matrix.version }}
-        run: ./gradlew :${{ matrix.version }}:clean :${{ matrix.version }}:build --no-daemon --stacktrace --no-build-cache
+        run: ./gradlew :${{ matrix.version }}:clean :${{ matrix.version }}:build --no-daemon --stacktrace
       - name: Upload release jar
         uses: actions/upload-artifact@v7.0.2
         with:
