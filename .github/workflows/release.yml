@@ -3,44 +3,63 @@ on:
   push:
     tags:
       - '*.*.*'
+
 permissions:
     contents: write
+    actions: read
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["26.2", "26.3"]
     steps:
       - name: checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
       - name: validate gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
       - name: setup jdk
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: '25'
           distribution: 'microsoft'
 
+      - name: setup gradle
+        uses: gradle/actions/setup-gradle@v6
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Build 26.2
-        run: |
-          ./gradlew stonecutterSwitchTo26.2 --no-daemon --stacktrace
-          ./gradlew :26.2:clean :26.2:build --no-daemon --stacktrace --no-build-cache
+      # Build for the matrix version
+      - name: "Stonecutter: set active to ${{ matrix.version }}"
+        run: ./gradlew stonecutterSwitchTo${{ matrix.version }} --no-daemon --stacktrace
+      - name: Build ${{ matrix.version }}
+        run: ./gradlew :${{ matrix.version }}:clean :${{ matrix.version }}:build --no-daemon --stacktrace --no-build-cache
+      - name: Upload release jar
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-jar-${{ matrix.version }}
+          path: versions/${{ matrix.version }}/build/libs/*.jar
+          if-no-files-found: error
 
-      - name: Build 26.3
-        run: |
-          ./gradlew stonecutterSwitchTo26.3 --no-daemon --stacktrace
-          ./gradlew :26.3:clean :26.3:build --no-daemon --stacktrace --no-build-cache
-
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built jars
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: release-jar-*
+          merge-multiple: true
+          path: jars
       - name: Create Draft Release
         run: |
           gh release create "${{ github.ref_name }}" \
-            versions/26.2/build/libs/*.jar \
-            versions/26.3/build/libs/*.jar \
+            jars/*.jar \
             --draft \
             --title "SkyblockCollectionTracker ${{ github.ref_name }}"
         env:

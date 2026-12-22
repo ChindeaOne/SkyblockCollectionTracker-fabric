@@ -23,7 +23,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Download Release Assets
         env:
@@ -46,7 +46,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Publish to Modrinth
-        uses: Kir-Antipov/mc-publish@v3.3
+        uses: Kir-Antipov/mc-publish@v3.3.2
         with:
           modrinth-id: iYI2Iw6k
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}

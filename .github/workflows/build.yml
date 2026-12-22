@@ -18,6 +18,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   cleanup:
     runs-on: ubuntu-latest
@@ -35,42 +38,38 @@ jobs:
     needs: [cleanup]
     if: github.event_name != 'release' && github.ref_type != 'tag'
     runs-on: ubuntu-latest
-    environment:
-      name: snapshot-build
-      url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    environment: snapshot-build
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["26.2", "26.3"]
     steps:
       - name: checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
             fetch-depth: 0
       - name: validate gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
       - name: setup jdk
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - name: setup gradle
+        uses: gradle/actions/setup-gradle@v6
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
-      # Build for 26.2
-      - name: "Stonecutter: set active to 26.2"
-        run: ./gradlew stonecutterSwitchTo26.2 --no-daemon --stacktrace
-      - name: Build 26.2
-        run: ./gradlew :26.2:clean :26.2:build --no-daemon --stacktrace --no-build-cache
-
-      # Build for 26.3
-      - name: "Stonecutter: set active to 26.3"
-        run: ./gradlew stonecutterSwitchTo26.3 --no-daemon --stacktrace
-      - name: Build 26.3
-        run: ./gradlew :26.3:clean :26.3:build --no-daemon --stacktrace --no-build-cache
+      # Build for the matrix version
+      - name: "Stonecutter: set active to ${{ matrix.version }}"
+        run: ./gradlew stonecutterSwitchTo${{ matrix.version }} --no-daemon --stacktrace
+      - name: Build ${{ matrix.version }}
+        run: ./gradlew :${{ matrix.version }}:clean :${{ matrix.version }}:build --no-daemon --stacktrace --no-build-cache
 
       # Multi version download
       - name: Upload Snapshot Build
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
-          name: "Multi-version Snapshot Build"
-          path: |
-            versions/26.2/build/libs/*.jar
-            versions/26.3/build/libs/*.jar
+          name: "Snapshot Build ${{ matrix.version }}"
+          path: versions/${{ matrix.version }}/build/libs/*.jar
           if-no-files-found: error
