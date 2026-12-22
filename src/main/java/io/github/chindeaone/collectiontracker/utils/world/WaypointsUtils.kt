@@ -1,6 +1,5 @@
 package io.github.chindeaone.collectiontracker.utils.world
 
-import com.google.gson.JsonObject
 import io.github.chindeaone.collectiontracker.config.ConfigHelper
 import io.github.chindeaone.collectiontracker.config.dwarvenMetalRoutes
 import io.github.chindeaone.collectiontracker.config.enableDwarvenMetalRoutes
@@ -11,6 +10,7 @@ import io.github.chindeaone.collectiontracker.config.pureOresRoutes
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
 import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
 import io.github.chindeaone.collectiontracker.utils.world.IslandTracker.currentMiningIsland
+import kotlinx.serialization.Serializable
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.Vec3
 
@@ -51,20 +51,14 @@ object WaypointsUtils {
         val category: String
     )
 
-    fun setWaypoints(data: JsonObject) {
-        waypointCategories.clear()
-        data.keySet().forEach { categoryName ->
-            val obj = data.getAsJsonObject(categoryName)
-            val sortedPos = obj.keySet().map { key ->
-                    val pos = obj.getAsJsonObject(key)
-                    val blockPos = BlockPos(
-                        pos.get("x").asInt,
-                        pos.get("y").asInt,
-                        pos.get("z").asInt
-                    )
-                    Pair(key, blockPos)
-                }
-            waypointCategories[categoryName] = sortedPos
+    @Serializable
+    data class WaypointPos(val x: Int, val y: Int, val z: Int)
+
+    fun setWaypoints(data: Map<String, Map<String, WaypointPos>>) {
+        for ([categoryName, waypoints] in data) {
+            waypointCategories[categoryName] = waypoints.map { [name, pos] ->
+                Pair(name, BlockPos(pos.x, pos.y, pos.z))
+            }
         }
     }
 

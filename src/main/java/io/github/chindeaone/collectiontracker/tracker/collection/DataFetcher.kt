@@ -1,6 +1,5 @@
 package io.github.chindeaone.collectiontracker.tracker.collection
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.api.eliteapi.EliteApiFetcher
 import io.github.chindeaone.collectiontracker.api.hypixelapi.HypixelApiFetcher
 import io.github.chindeaone.collectiontracker.collections.CollectionsManager
@@ -8,12 +7,11 @@ import io.github.chindeaone.collectiontracker.commands.CollectionTracker
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker.collection
 import io.github.chindeaone.collectiontracker.config.apiTracking
 import io.github.chindeaone.collectiontracker.config.collectionLeaderboard
-import io.github.chindeaone.collectiontracker.config.includeWipedProfiles
 import io.github.chindeaone.collectiontracker.utils.render.screen.CollectionScreen
 import io.github.chindeaone.collectiontracker.tracker.collection.TrackingHandler.isTracking
 import io.github.chindeaone.collectiontracker.utils.EpochMark
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
-import io.github.chindeaone.collectiontracker.utils.PlayerData
 import io.github.chindeaone.collectiontracker.utils.ServerUtils
 import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
 import org.apache.logging.log4j.LogManager
@@ -68,7 +66,9 @@ object DataFetcher {
                     }
                     return@thenAccept
                 }
-                collectionData = JsonParser.parseString(jsonData).asJsonObject[collection].asLong
+//                collectionData = JsonParser.parseString(jsonData).asJsonObject[collection].asLong
+
+                collectionData = jsonInstance.decodeFromString<Map<String, Long>>(jsonData)[collection]!!
 
                 collectionCache[collection] = collectionData
                 cacheTimestamps[collection] = EpochMark.now()
@@ -151,23 +151,8 @@ object DataFetcher {
                         return@thenAccept
                     }
 
-                    val jsonObject = JsonParser.parseString(jsonData).getAsJsonObject()
-                    val entriesArray = jsonObject.getAsJsonArray("entries")
-                    val entries = ArrayList<LeaderboardEntry>(entriesArray.size())
+                    val entries = LeaderboardManager.parseLeaderboard(jsonData)
 
-                    for (i in 0 until entriesArray.size()) {
-                        val entryObject = entriesArray.get(i).getAsJsonObject()
-                        if (entryObject.get("username").asString.equals(PlayerData.playerName, ignoreCase = true)) continue
-
-                        entries.add(
-                            LeaderboardEntry(
-                                entryObject.get("username").asString,
-                                entryObject.get("rank").asInt,
-                                entryObject.get("amount").asLong,
-                                includeWipedProfiles && entryObject.get("wiped").asBoolean
-                            )
-                        )
-                    }
                     LeaderboardManager.set(entries)
                     leaderboardCacheTimestamps[targetCollection] = EpochMark.now()
                     logger.info("[SCT]: Leaderboard data successfully fetched and updated for collection: $targetCollection")

@@ -12,7 +12,7 @@ class FarmingweightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, player
     private val storage get() = FarmingweightManager.storage
 
     override val weightName: String = "Farming Weight"
-    override val totalWeight: Float get() = storage.weight
+    override val totalWeight: Double get() = storage.weight
     override val totalWeightColor: Int get() = ScreenColors.FARMINGWEIGHT_TEXT.color
 
     override val screenTitle: Component
@@ -24,10 +24,10 @@ class FarmingweightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, player
 
     override fun getCategories(): Pair<List<WeightCategory>, List<WeightCategory>> {
         val left = listOf(
-            WeightCategory("Crop Weight", storage.cropWeight["totalWeight"] ?: 0f, storage.cropWeight)
+            WeightCategory("Crop Weight", storage.cropWeight["totalWeight"] ?: 0.0, storage.cropWeight)
         )
         val right = listOf(
-            WeightCategory("Bonus Weight", storage.bonusWeight["totalWeight"] ?: 0f, storage.bonusWeight)
+            WeightCategory("Bonus Weight", storage.bonusWeight["totalWeight"] ?: 0.0, storage.bonusWeight)
         )
         return left to right
     }

@@ -3,6 +3,7 @@ plugins {
     id("net.fabricmc.fabric-loom")
     kotlin("jvm") version "2.5.0"
     id("com.google.devtools.ksp") version "2.3.15"
+    kotlin("plugin.serialization") version "2.5.0"
 }
 
 val gitVersion = objects.newInstance(sct.GitVersion::class)
@@ -122,6 +123,9 @@ dependencies {
     shadowImpl("com.github.ChindeaOne:modrinthautoupdater:${project.property("modrinthautoupdater_version")}") {
         exclude(group = "com.google.code.gson")
     }
+    shadowImpl("org.jetbrains.kotlinx:kotlinx-serialization-json:${project.property("kotlinx_serialization_version")}") {
+        exclude(group = "org.jetbrains.kotlin")
+    }
 }
 
 kotlin {
@@ -187,6 +191,7 @@ tasks.shadowJar {
     mergeServiceFiles()
     relocate("io.github.notenoughupdates.moulconfig", "io.github.chindeaone.collectiontracker.deps.moulconfig")
     relocate("io.github.chindeaone.modrinthautoupdater", "io.github.chindeaone.collectiontracker.deps.modrinthautoupdater")
+    relocate("kotlinx.serialization", "io.github.chindeaone.collectiontracker.deps.kotlinx.serialization")
 }
 
 tasks.build {

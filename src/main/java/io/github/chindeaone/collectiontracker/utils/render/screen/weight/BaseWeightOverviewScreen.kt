@@ -15,10 +15,10 @@ import net.minecraft.network.chat.Component
 
 abstract class BaseWeightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, protected val playerName: String): BaseScrollableScreen(oldScreen) {
 
-    data class WeightCategory(val title: String, val total: Float, val entries: Map<String, Float>)
+    data class WeightCategory(val title: String, val total: Double, val entries: Map<String, Double>)
 
     protected abstract val weightName: String
-    protected abstract val totalWeight: Float
+    protected abstract val totalWeight: Double
     protected abstract val totalWeightColor: Int
     protected abstract val widgetBgColor: Int
     protected abstract fun isProfileInit(): Boolean

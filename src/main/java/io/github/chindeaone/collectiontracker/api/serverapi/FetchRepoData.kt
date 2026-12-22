@@ -1,8 +1,8 @@
 package io.github.chindeaone.collectiontracker.api.serverapi
 
-import com.google.gson.JsonParser
-import io.github.chindeaone.collectiontracker.SkyblockCollectionTracker
+import io.github.chindeaone.collectiontracker.SkyblockCollectionTracker.MC_VERSION
 import io.github.chindeaone.collectiontracker.api.ApiManager
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.RepoUtils
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
@@ -13,7 +13,7 @@ object FetchRepoData {
     private val logger: Logger = LogManager.getLogger(FetchRepoData::class.java)
 
     fun checkGithubReleases(): CompletableFuture<Void> {
-        return ApiManager.requestAsync("${ApiManager.API_URL}/github", mapOf("X-MINECRAFT-VERSION" to SkyblockCollectionTracker.MC_VERSION))
+        return ApiManager.requestAsync("${ApiManager.API_URL}/github", mapOf("X-MINECRAFT-VERSION" to MC_VERSION))
             .thenAccept { response ->
                 val status = response.statusCode()
                 if (status != 200) {
@@ -21,9 +21,9 @@ object FetchRepoData {
                     return@thenAccept
                 }
 
-                val jsonResponse = JsonParser.parseString(response.body()).asJsonObject
+                val data = jsonInstance.decodeFromString<RepoUtils.RepoData>(response.body())
 
-                RepoUtils.parseData(jsonResponse)
+                RepoUtils.parseData(data)
                 logger.info("[SCT]: Successfully fetched GitHub releases")
             }.exceptionally { e ->
                 logger.error("[SCT]: Error fetching GitHub releases: ", e)

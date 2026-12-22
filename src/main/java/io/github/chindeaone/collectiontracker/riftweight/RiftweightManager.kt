@@ -1,8 +1,7 @@
 package io.github.chindeaone.collectiontracker.riftweight
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
-import com.google.gson.JsonParser
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
+import kotlinx.serialization.Serializable
 
 object RiftweightManager {
 
@@ -12,43 +11,48 @@ object RiftweightManager {
     @Volatile
     var loadedPlayer: String? = null
 
+    @Serializable
+    private data class RiftweightData(
+        val weight: Double? = null,
+        val rank: Int? = null,
+        val breakdown: List<BreakdownData>? = null
+    )
+    @Serializable
+    private data class BreakdownData(
+        val name: String,
+        val weight: Double,
+        val percent: Double
+    )
+    @Serializable
+    private data class LeaderboardEntryData(
+        val username: String = ""
+    )
+    @Serializable
+    private data class LeaderboardData(
+        val entries: List<LeaderboardEntryData> = emptyList()
+    )
+
     fun updateRiftweight(data: String, playerName: String) {
-        val root = JsonParser.parseString(data).asJsonObject
+        (val weight1 = weight, val rank, val breakdown) = jsonInstance.decodeFromString<RiftweightData>(data)
 
         storage = storage.copy(
-            riftweight = root.get("weight")?.asFloat ?: 0f,
-            rank = root.get("rank")?.asInt ?: 0,
-
-            breakdown = parseBreakdown(root)
+            riftweight = weight1 ?: 0.0,
+            rank = rank ?: 0,
+            breakdown = breakdown.orEmpty().map { (val name, val weight, val percent) ->
+                RiftweightEntry(
+                    name = name,
+                    weight = weight,
+                    percent = percent
+                )
+            }
         )
 
         loadedPlayer = playerName
     }
 
-    private fun parseBreakdown(root: JsonObject): List<RiftweightEntry> {
-        if (!root.has("breakdown")) return emptyList()
-
-        val entries = root.getAsJsonArray("breakdown").map {
-            val obj = it.asJsonObject
-
-            RiftweightEntry(
-                name = obj.get("name").asString,
-                weight = obj.get("weight").asFloat,
-                percent = obj.get("percent").asFloat
-            )
-        }
-
-        return entries
-    }
-
     fun updateRiftweightLb(data: String, isTop: Boolean) {
-        val rootElem = JsonParser.parseString(data)
-        val entries = rootElem.asJsonObject.getAsJsonArray("entries") ?: JsonArray()
-
-        val list = entries.map { el ->
-            val obj = el.asJsonObject
-            val name = obj.get("username")?.asString ?: ""
-            RiftweightPlayer(name)
+        val list = jsonInstance.decodeFromString<LeaderboardData>(data).entries.map { (val username) ->
+            RiftweightPlayer(username)
         }
 
         storage = if (isTop) {
@@ -64,12 +68,7 @@ object RiftweightManager {
     }
 
     fun updateRiftweightTopColors(data: String) {
-        val obj = JsonParser.parseString(data).asJsonObject
-        val colorMap = mutableMapOf<String, String>()
-
-        for ([name, color] in obj.entrySet()) {
-            colorMap[name.lowercase()] = color.asString
-        }
+        val colorMap = jsonInstance.decodeFromString<Map<String, String>>(data).mapKeys { it.key.lowercase() }
 
         storage = storage.copy(
             topColors = colorMap

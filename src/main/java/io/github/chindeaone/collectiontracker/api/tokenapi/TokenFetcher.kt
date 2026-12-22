@@ -1,7 +1,7 @@
 package io.github.chindeaone.collectiontracker.api.tokenapi
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.api.ApiManager
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.PlayerData
 import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils.sendMessage
 import org.apache.logging.log4j.LogManager
@@ -37,14 +37,14 @@ object TokenFetcher {
 
                         null
                     } else {
-                        val json = JsonParser.parseString(response.body()).asJsonObject
+                        val data = jsonInstance.decodeFromString<TokenManager.TokenResponse>(response.body())
 
                         logger.info("[SCT]: Successfully fetched token")
                         if (notify) {
                             sendMessage("§aSuccessfully fetched a new token.")
                         }
 
-                        json["token"].asString
+                        data.token
                     }
                 }.exceptionally { e ->
                     logger.error("[SCT]: Failed to fetch token", e)

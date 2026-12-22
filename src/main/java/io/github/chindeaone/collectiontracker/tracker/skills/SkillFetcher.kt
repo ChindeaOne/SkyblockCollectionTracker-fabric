@@ -1,20 +1,15 @@
 package io.github.chindeaone.collectiontracker.tracker.skills
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.api.eliteapi.EliteApiFetcher.fetchCollectionLeaderboard
 import io.github.chindeaone.collectiontracker.api.hypixelapi.SkillApiFetcher.fetchSkillsData
-import io.github.chindeaone.collectiontracker.config.includeWipedProfiles
 import io.github.chindeaone.collectiontracker.config.skillLeaderboard
-import io.github.chindeaone.collectiontracker.tracker.collection.LeaderboardEntry
 import io.github.chindeaone.collectiontracker.tracker.collection.LeaderboardManager
 import io.github.chindeaone.collectiontracker.utils.EpochMark
-import io.github.chindeaone.collectiontracker.utils.PlayerData
 import io.github.chindeaone.collectiontracker.utils.ServerUtils.serverStatus
 import io.github.chindeaone.collectiontracker.utils.SkillUtils
 import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
-import java.util.*
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ScheduledExecutorService
@@ -87,24 +82,8 @@ object SkillFetcher {
                         ChatUtils.sendMessage("§c[SCT] Failed to fetch leaderboard data for $skillName.")
                         return@thenAccept
                     }
-                    val jsonObject = JsonParser.parseString(jsonData).getAsJsonObject()
-                    val entriesArray = jsonObject.getAsJsonArray("entries")
-                    val entries: MutableList<LeaderboardEntry> = ArrayList<LeaderboardEntry>(entriesArray.size())
 
-                    for (i in 0..<entriesArray.size()) {
-                        val entryObject = entriesArray.get(i).getAsJsonObject()
-                        val username = entryObject.get("username").asString
-                        if (username.equals(PlayerData.playerName, ignoreCase = true)) continue
-
-                        entries.add(
-                            LeaderboardEntry(
-                                username,
-                                entryObject.get("rank").asInt,
-                                entryObject.get("amount").asLong,
-                                includeWipedProfiles && entryObject.get("wiped").asBoolean
-                            )
-                        )
-                    }
+                    val entries = LeaderboardManager.parseLeaderboard(jsonData)
 
                     LeaderboardManager.setSkillLeaderboard(skillName, entries)
                     leaderboardCacheTimestamps[skillName.lowercase()] = EpochMark.now()

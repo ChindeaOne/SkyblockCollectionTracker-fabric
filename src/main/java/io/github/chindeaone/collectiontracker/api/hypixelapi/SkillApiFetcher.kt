@@ -1,9 +1,8 @@
 package io.github.chindeaone.collectiontracker.api.hypixelapi
 
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import io.github.chindeaone.collectiontracker.api.ApiManager
 import io.github.chindeaone.collectiontracker.api.tokenapi.TokenManager
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.PlayerData
 import io.github.chindeaone.collectiontracker.utils.SkillUtils
 import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
@@ -35,10 +34,7 @@ object SkillApiFetcher {
     }
     
     private fun processSkillsResponse(response: HttpResponse<String>) {
-        val skills = Gson().fromJson<Map<String, Double>>(
-            response.body(),
-            object : TypeToken<Map<String, Double>>() {}.type
-        )
+        val skills = jsonInstance.decodeFromString<Map<String, Double>>(response.body())
 
         SkillUtils.updateFromApi(skills)
         logger.info("[SCT]: Successfully received the skill data.")

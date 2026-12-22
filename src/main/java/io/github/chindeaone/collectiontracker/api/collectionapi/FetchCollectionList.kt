@@ -1,8 +1,8 @@
 package io.github.chindeaone.collectiontracker.api.collectionapi
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.api.ApiManager
 import io.github.chindeaone.collectiontracker.collections.CollectionsManager
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 import java.util.LinkedHashSet
@@ -17,14 +17,10 @@ object FetchCollectionList {
         ApiManager.requestAsync("${ApiManager.API_URL}/collections")
             .thenAccept { response ->
                 if (response.statusCode() == 200) {
-                    val json = JsonParser.parseString(response.body()).asJsonObject
+                    val data = jsonInstance.decodeFromString<Map<String, List<String>>>(response.body())
 
-                    for ([category, itemsArray] in json.entrySet()) {
-                        val items = LinkedHashSet<String>()
-                        for (item in itemsArray.asJsonArray) {
-                            items.add(item.asString)
-                        }
-                        CollectionsManager.collections[category] = items
+                    data.forEach { [category, items] ->
+                        CollectionsManager.collections[category] = LinkedHashSet(items)
                     }
 
                     hasCollectionList = true

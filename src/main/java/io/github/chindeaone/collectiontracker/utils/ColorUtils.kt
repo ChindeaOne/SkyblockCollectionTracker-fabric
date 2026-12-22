@@ -1,6 +1,5 @@
 package io.github.chindeaone.collectiontracker.utils
 
-import com.google.gson.JsonObject
 import io.github.chindeaone.collectiontracker.coleweight.ColeweightManager
 import io.github.chindeaone.collectiontracker.config.ConfigHelper
 import io.github.chindeaone.collectiontracker.config.customCWColor
@@ -11,8 +10,12 @@ import io.github.chindeaone.collectiontracker.config.enableCustomFWColor
 import io.github.chindeaone.collectiontracker.config.enableCustomRWColor
 import io.github.chindeaone.collectiontracker.farmingweight.FarmingweightManager
 import io.github.chindeaone.collectiontracker.riftweight.RiftweightManager
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.render.ChromaText
 import io.github.notenoughupdates.moulconfig.ChromaColour
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 
@@ -106,26 +109,24 @@ object ColorUtils {
     @Volatile
     var collectionColors: Map<String, Int> = emptyMap()
 
-    fun setupColors(json: JsonObject) {
-        parseColorMap(json, "skills")?.let { values ->
-            skillColors = values
-        }
+    @Serializable
+    private data class ColorPayload(
+        val skills: Map<String, JsonElement>? = null,
+        val collections: Map<String, JsonElement>? = null
+    )
 
-        parseColorMap(json, "collections")?.let { values ->
-            collectionColors = values
-        }
+    fun setupColors(data: String) {
+        (val skills, val collections) = jsonInstance.decodeFromString<ColorPayload>(data)
+
+        skills?.let { parseColorMap(it) }?.let { skillColors = it }
+        collections?.let { parseColorMap(it) }?.let { collectionColors = it }
     }
 
-    private fun parseColorMap(json: JsonObject, key: String): Map<String, Int>? {
-        val obj = json.get(key)?.takeIf { it.isJsonObject }?.asJsonObject ?: return null
+    private fun parseColorMap(map: Map<String, JsonElement>): Map<String, Int> {
         val result = mutableMapOf<String, Int>()
-        for ([k, elem] in obj.entrySet()) {
-            val intVal = if (elem.isJsonPrimitive) {
-                val prim = elem.asJsonPrimitive
-                if (prim.isNumber) prim.asInt else prim.asString.toIntOrNull()
-            } else null
-
-            if (intVal != null) result[k] = intVal
+        for ([key, element] in map) {
+            val intVal = (element as? JsonPrimitive)?.content?.toDoubleOrNull()?.toInt()
+            if (intVal != null) result[key] = intVal
         }
         return result
     }

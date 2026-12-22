@@ -59,7 +59,7 @@ object GuiManager {
     fun openWeightBreakdownScreen(
         weightName: String,
         widgetBgColor: Int,
-        weightEntries: Map<String, Float>,
+        weightEntries: Map<String, Double>,
         onBack: () -> Unit
     ) {
         openScreen { oldScreen ->

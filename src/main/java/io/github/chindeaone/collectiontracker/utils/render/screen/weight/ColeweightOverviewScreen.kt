@@ -12,7 +12,7 @@ class ColeweightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, playerNam
     private val storage get() = ColeweightManager.storage
 
     override val weightName: String = "Coleweight"
-    override val totalWeight: Float get() = storage.coleweight
+    override val totalWeight: Double get() = storage.coleweight
     override val totalWeightColor: Int get() = ScreenColors.COLEWEIGHT_TEXT.color
 
     override val screenTitle: Component
@@ -24,12 +24,12 @@ class ColeweightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, playerNam
 
     override fun getCategories(): Pair<List<WeightCategory>, List<WeightCategory>> {
         val left = listOf(
-            WeightCategory("Mining Experience", storage.experience["total"] ?: 0f, storage.experience),
-            WeightCategory("Collection", storage.collection["total"] ?: 0f, storage.collection)
+            WeightCategory("Mining Experience", storage.experience["total"] ?: 0.0, storage.experience),
+            WeightCategory("Collection", storage.collection["total"] ?: 0.0, storage.collection)
         )
         val right = listOf(
-            WeightCategory("Powder", storage.powder["total"] ?: 0f, storage.powder),
-            WeightCategory("Miscellaneous", storage.miscellaneous["total"] ?: 0f, storage.miscellaneous)
+            WeightCategory("Powder", storage.powder["total"] ?: 0.0, storage.powder),
+            WeightCategory("Miscellaneous", storage.miscellaneous["total"] ?: 0.0, storage.miscellaneous)
         )
         return left to right
     }

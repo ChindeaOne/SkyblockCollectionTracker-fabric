@@ -1,12 +1,13 @@
 package io.github.chindeaone.collectiontracker.api.bazaarapi
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.api.ApiManager
 import io.github.chindeaone.collectiontracker.api.tokenapi.TokenManager
 import io.github.chindeaone.collectiontracker.collections.BazaarCollectionsManager
 import io.github.chindeaone.collectiontracker.collections.CollectionsManager
 import io.github.chindeaone.collectiontracker.collections.prices.GemstonePrices
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.PlayerData
+import kotlinx.serialization.json.JsonElement
 import org.apache.logging.log4j.LogManager
 import java.util.concurrent.CompletableFuture
 
@@ -22,18 +23,16 @@ object FetchBazaarPrice {
                     return@thenAccept
                 }
 
-                val jsonObject = JsonParser.parseString(response.body()).asJsonObject
+                val body = jsonInstance.decodeFromString<Map<String, Map<String, JsonElement>>>(response.body())
 
-                val collectionObject = jsonObject.entrySet().first().value.asJsonObject
-                val entry = collectionObject.entrySet().first()
+                val typeWrapper = body.values.firstOrNull() ?: return@thenAccept
+                val [type, payload] = typeWrapper.entries.firstOrNull() ?: return@thenAccept
 
-                val type = entry.key
-                val data = entry.value.asJsonObject.toString()
+                val data = jsonInstance.encodeToString(JsonElement.serializer(), payload)
 
-                if (type == "gemstone") {
-                    GemstonePrices.setPrices(data)
-                } else {
-                    BazaarCollectionsManager.setPricesAndRecipes(data, type)
+                when (type) {
+                    "gemstone" -> GemstonePrices.setPrices(data)
+                    else -> BazaarCollectionsManager.setPricesAndRecipes(data, type)
                 }
 
                 CollectionsManager.collectionType = type
@@ -53,20 +52,15 @@ object FetchBazaarPrice {
                     return@thenAccept
                 }
 
-                val jsonObject = JsonParser.parseString(response.body()).asJsonObject
+                val body = jsonInstance.decodeFromString<Map<String, Map<String, JsonElement>>>(response.body())
 
-                for ([collectionId, wrapperElement] in jsonObject.entrySet()) {
-                    val typeWrapper = wrapperElement.asJsonObject
+                for ([collectionId, typeWrapper] in body) {
+                    val [type, payload] = typeWrapper.entries.firstOrNull() ?: continue
+                    val data = jsonInstance.encodeToString(JsonElement.serializer(), payload)
 
-                    val typeEntry = typeWrapper.entrySet().firstOrNull() ?: continue
-
-                    val type = typeEntry.key
-                    val data = typeEntry.value.asJsonObject.toString()
-
-                    if (type == "gemstone") {
-                        GemstonePrices.setPrices(collectionId, data)
-                    } else {
-                        BazaarCollectionsManager.setPricesAndRecipes(collectionId, data, type)
+                    when (type) {
+                        "gemstone" -> GemstonePrices.setPrices(collectionId, data)
+                        else -> BazaarCollectionsManager.setPricesAndRecipes(collectionId, data, type)
                     }
 
                     CollectionsManager.multiCollectionTypes[collectionId] = type

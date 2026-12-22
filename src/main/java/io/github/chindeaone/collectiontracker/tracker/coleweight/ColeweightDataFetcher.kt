@@ -1,8 +1,9 @@
 package io.github.chindeaone.collectiontracker.tracker.coleweight
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.api.coleweight.ColeweightFetcher
+import io.github.chindeaone.collectiontracker.coleweight.ColeweightManager
 import io.github.chindeaone.collectiontracker.utils.EpochMark
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.PlayerData
 import io.github.chindeaone.collectiontracker.utils.ServerUtils
 import org.apache.logging.log4j.LogManager
@@ -45,7 +46,7 @@ object ColeweightDataFetcher {
                 }
 
                 try {
-                    val coleweight = JsonParser.parseString(data).asJsonObject.get("coleweight").asDouble
+                    val coleweight = jsonInstance.decodeFromString<ColeweightManager.ColeweightData>(data).coleweight ?: 0.0
 
                     logger.info("[SCT]: Coleweight data fetched successfully: $coleweight")
                     ColeweightTrackingRates.calculateRates(coleweight)

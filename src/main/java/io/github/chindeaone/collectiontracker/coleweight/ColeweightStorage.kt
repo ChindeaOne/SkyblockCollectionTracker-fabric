@@ -1,14 +1,14 @@
 package io.github.chindeaone.collectiontracker.coleweight
 
 data class ColeweightStorage(
-    val coleweight: Float = 0f,
+    val coleweight: Double = 0.0,
     val rank: Int = 0,
-    val percentage: Float = 0f,
+    val percentage: Double = 0.0,
 
-    val experience: Map<String, Float> = emptyMap(),
-    val powder: Map<String, Float> = emptyMap(),
-    val collection: Map<String, Float> = emptyMap(),
-    val miscellaneous: Map<String, Float> = emptyMap(),
+    val experience: Map<String, Double> = emptyMap(),
+    val powder: Map<String, Double> = emptyMap(),
+    val collection: Map<String, Double> = emptyMap(),
+    val miscellaneous: Map<String, Double> = emptyMap(),
 
     val leaderboard: List<ColeweightPlayer> = emptyList(),
     val leaderboardRanks: Map<String, Int> = emptyMap(),
@@ -19,5 +19,5 @@ data class ColeweightStorage(
 
 data class ColeweightPlayer(
     val name: String,
-    val coleweight: Float
+    val coleweight: Double
 )

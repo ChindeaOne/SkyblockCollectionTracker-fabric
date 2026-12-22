@@ -1,7 +1,7 @@
 package io.github.chindeaone.collectiontracker.api.serverapi
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.api.ApiManager
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.VersionUtils
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
@@ -18,9 +18,9 @@ object FetchVersions {
         return ApiManager.requestAsync("${ApiManager.API_URL}/versions")
             .thenAccept { response ->
                 if (response.statusCode() == 200) {
-                    val jsonObject = JsonParser.parseString(response.body()).asJsonObject
-                    VersionUtils.parseVersions(jsonObject)
+                    val data = jsonInstance.decodeFromString<VersionUtils.VersionData>(response.body())
 
+                    VersionUtils.parseVersions(data)
                     hasVersions = true
                     logger.info("[SCT]: Successfully fetched versions data.")
                 } else {

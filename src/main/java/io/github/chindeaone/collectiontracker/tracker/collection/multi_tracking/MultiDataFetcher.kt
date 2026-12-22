@@ -1,6 +1,5 @@
 package io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.api.hypixelapi.HypixelApiFetcher
 import io.github.chindeaone.collectiontracker.collections.CollectionsManager
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker
@@ -9,6 +8,7 @@ import io.github.chindeaone.collectiontracker.utils.render.screen.CollectionScre
 import io.github.chindeaone.collectiontracker.tracker.collection.DataFetcher
 import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiTrackingHandler.isMultiTracking
 import io.github.chindeaone.collectiontracker.utils.EpochMark
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
 import io.github.chindeaone.collectiontracker.utils.ServerUtils
 import org.apache.logging.log4j.LogManager
@@ -35,7 +35,7 @@ object MultiDataFetcher {
         if (!isInitialFetch && !isMultiTracking) return
 
         val collectionList = CollectionTracker.collectionList
-        var map = getCachedData(collectionList)
+        val map = getCachedData(collectionList)
         if (map == null) {
             fetchDataFromApi(collectionList).thenAccept { data ->
                 if (data == null) {
@@ -55,14 +55,8 @@ object MultiDataFetcher {
                     return@thenAccept
                 }
 
-                val jsonData = JsonParser.parseString(data).asJsonObject
-                val newMap = mutableMapOf<String, Long>()
-
-                for ((collectionName, value) in jsonData.entrySet()) {
-                    val collectionValue = value.asLong
-                    newMap[collectionName] = collectionValue
-                }
-                map = newMap
+                val newMap = jsonInstance.decodeFromString<Map<String, Long>>(data)
+                val map = newMap.filterKeys { it in collectionList }
 
                 val cacheKey = CacheKey(collectionList)
                 collectionCache[cacheKey] = map

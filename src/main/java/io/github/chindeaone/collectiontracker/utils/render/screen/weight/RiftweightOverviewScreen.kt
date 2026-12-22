@@ -12,7 +12,7 @@ class RiftweightOverviewScreen(oldScreen: AbstractContainerScreen<*>?, playerNam
     private val storage get() = RiftweightManager.storage
 
     override val weightName: String = "Riftweight"
-    override val totalWeight: Float get() = storage.riftweight
+    override val totalWeight: Double get() = storage.riftweight
     override val totalWeightColor: Int get() = ScreenColors.RIFTWEIGHT_TEXT.color
 
     override val screenTitle: Component

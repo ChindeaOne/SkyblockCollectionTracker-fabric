@@ -1,8 +1,7 @@
 package io.github.chindeaone.collectiontracker.coleweight
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
-import com.google.gson.JsonParser
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
+import kotlinx.serialization.Serializable
 
 object ColeweightManager {
 
@@ -12,38 +11,54 @@ object ColeweightManager {
     @Volatile
     var loadedPlayer: String? = null
 
+    @Serializable
+    data class ColeweightData(
+        val coleweight: Double? = null,
+        val rank: Int? = null,
+        val percentile: Double? = null,
+        val experience: Map<String, Double>? = null,
+        val powder: Map<String, Double>? = null,
+        val collection: Map<String, Double>? = null,
+        val miscellaneous: Map<String, Double>? = null
+    )
+
+    @Serializable
+    private data class LeaderboardEntryData(
+        val username: String = "",
+        val weight: Double = 0.0
+    )
+
+    @Serializable
+    private data class LeaderboardData(
+        val entries: List<LeaderboardEntryData> = emptyList()
+    )
+
     fun updateColeweight(data: String, playerName: String) {
-        val root = JsonParser.parseString(data).asJsonObject
+        (val coleweight, val rank, val percentile, val experience, val powder, val collection, val miscellaneous) = jsonInstance.decodeFromString<ColeweightData>(data)
 
         storage = storage.copy(
-            coleweight =  root.get("coleweight")?.asFloat ?: 0f,
-            rank =  root.get("rank")?.asInt ?: 0,
-            percentage = root.get("percentile")?.asFloat ?: 0f,
-            experience = parseMap("experience", root),
-            powder = parseMap("powder", root),
-            collection = parseMap("collection", root),
-            miscellaneous = parseMap("miscellaneous", root)
+            coleweight =  coleweight ?: 0.0,
+            rank =  rank ?: 0,
+            percentage = percentile ?: 0.0,
+            experience = experience.orEmpty(),
+            powder = powder.orEmpty(),
+            collection = collection.orEmpty(),
+            miscellaneous = miscellaneous.orEmpty()
         )
 
         loadedPlayer = playerName
     }
 
     fun updateColeweightLb(data: String, isTop: Boolean) {
-        val rootElem = JsonParser.parseString(data)
-        val entries = rootElem.asJsonObject.getAsJsonArray("entries") ?: JsonArray()
-
-        val list = entries.map { el ->
-            val obj = el.asJsonObject
-            val name = obj.get("username")?.asString ?: ""
-            val cw = obj.get("weight")?.asFloat ?: 0f
-            ColeweightPlayer(name, cw)
+        val list = jsonInstance.decodeFromString<LeaderboardData>(data).entries.map { (val username, val weight) ->
+            ColeweightPlayer(username, weight)
         }
 
         storage = if (isTop) {
             storage.copy(
                 leaderboard = list,
-                leaderboardRanks = list.withIndex().associate {
-                    it.value.name.lowercase() to (it.index + 1)
+                leaderboardRanks = list.withIndex().associate { (val index, val value) ->
+                    value.name.lowercase() to (index + 1)
                 }
             )
         } else {
@@ -51,28 +66,9 @@ object ColeweightManager {
         }
     }
 
-    private fun parseMap(name: String, root: JsonObject): Map<String, Float> {
-        if (!root.has(name)) return emptyMap()
-
-        val obj = root.getAsJsonObject(name)
-        val entries = mutableMapOf<String, Float>()
-
-        for ([k, v] in obj.entrySet()) {
-            entries[k] = v.asFloat
-        }
-        return entries
-    }
-
     fun updateColeweightTopColors(data: String) {
-        val obj = JsonParser.parseString(data).asJsonObject
-        val colorMap = mutableMapOf<String, String>()
+        val colorMap = jsonInstance.decodeFromString<Map<String, String>>(data).mapKeys { it.key.lowercase() }
 
-        for ([name, color] in obj.entrySet()) {
-            colorMap[name.lowercase()] = color.asString
-        }
-
-        storage = storage.copy(
-            topColors = colorMap
-        )
+        storage = storage.copy(topColors = colorMap)
     }
 }

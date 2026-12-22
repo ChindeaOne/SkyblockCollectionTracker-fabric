@@ -1,7 +1,7 @@
 package io.github.chindeaone.collectiontracker.riftweight
 
 data class RiftweightStorage(
-    val riftweight: Float = 0f,
+    val riftweight: Double = 0.0,
     val rank: Int = 0,
 
     val breakdown: List<RiftweightEntry> = emptyList(),
@@ -15,8 +15,8 @@ data class RiftweightStorage(
 
 data class RiftweightEntry(
     val name: String,
-    val weight: Float,
-    val percent: Float
+    val weight: Double,
+    val percent: Double
 )
 
 data class RiftweightPlayer(

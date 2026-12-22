@@ -1,9 +1,10 @@
 package io.github.chindeaone.collectiontracker.utils
 
-import com.google.gson.JsonObject
-import io.github.chindeaone.collectiontracker.SkyblockCollectionTracker
+import io.github.chindeaone.collectiontracker.SkyblockCollectionTracker.VERSION
 import io.github.chindeaone.collectiontracker.config.categories.About
 import io.github.chindeaone.collectiontracker.config.updateStream
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 object RepoUtils {
 
@@ -30,15 +31,23 @@ object RepoUtils {
     @Volatile
     var latestBetaSha256: String? = null
 
-    private val currentVersion = SkyblockCollectionTracker.VERSION
+    @Serializable
+    data class RepoData(
+        @SerialName("latest_tag") val latestTag: String? = null,
+        @SerialName("latest_beta_tag") val latestBetaTag: String? = null,
+        @SerialName("latest_release_notes") val latestReleaseNotes: String? = null,
+        @SerialName("latest_beta_notes") val latestBetaNotes: String? = null,
+        @SerialName("latest_release_sha256") val latestReleaseSha256: String? = null,
+        @SerialName("latest_beta_sha256") val latestBetaSha256: String? = null
+    )
 
-    fun parseData(json: JsonObject) {
-        latestReleaseTag = getNullableString(json, "latest_tag")
-        latestBetaTag = getNullableString(json, "latest_beta_tag")
-        latestReleaseNotes = getNullableString(json, "latest_release_notes")
-        latestBetaNotes = getNullableString(json, "latest_beta_notes")
-        latestReleaseSha256 = getNullableString(json, "latest_release_sha256")?.removePrefix("sha256:")?.lowercase()
-        latestBetaSha256 = getNullableString(json, "latest_beta_sha256")?.removePrefix("sha256:")?.lowercase()
+    fun parseData(data: RepoData) {
+        latestReleaseTag = data.latestTag
+        latestBetaTag = data.latestBetaTag
+        latestReleaseNotes = data.latestReleaseNotes
+        latestBetaNotes = data.latestBetaNotes
+        latestReleaseSha256 = data.latestReleaseSha256?.removePrefix("sha256:")?.lowercase()
+        latestBetaSha256 = data.latestBetaSha256?.removePrefix("sha256:")?.lowercase()
     }
 
     fun checkLatestVersion() {
@@ -53,7 +62,7 @@ object RepoUtils {
         latestNotes = chosenNotes
         latestVersion = null
 
-        if (chosenTag == null || currentVersion == chosenTag) {
+        if (chosenTag == null || chosenTag == VERSION) {
             return
         }
 
@@ -81,7 +90,7 @@ object RepoUtils {
         v1 ?: return 0
 
         val a = v1.substringBefore('-').split('.')
-        val b = currentVersion.substringBefore('-').split('.')
+        val b = VERSION.substringBefore('-').split('.')
 
         for (i in 0 until 3) {
             val n1 = a.getOrNull(i)?.toIntOrNull() ?: 0
@@ -89,11 +98,5 @@ object RepoUtils {
             if (n1 != n2) return n1.compareTo(n2)
         }
         return 0 // same major.minor.beta
-    }
-
-    private fun getNullableString(objectJson: JsonObject, key: String): String? {
-        return if (objectJson.has(key) && !objectJson.get(key).isJsonNull) {
-            objectJson.get(key).asString
-        } else null
     }
 }

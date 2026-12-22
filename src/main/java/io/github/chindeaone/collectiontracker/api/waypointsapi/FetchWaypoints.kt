@@ -1,7 +1,7 @@
 package io.github.chindeaone.collectiontracker.api.waypointsapi
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.api.ApiManager
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.world.WaypointsUtils
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
@@ -16,8 +16,10 @@ object FetchWaypoints {
         ApiManager.requestAsync("${ApiManager.API_URL}/waypoints")
             .thenAccept { response ->
                 if (response.statusCode() == 200) {
-                    val json = JsonParser.parseString(response.body()).asJsonObject
-                    WaypointsUtils.setWaypoints(json)
+
+                    val data = jsonInstance.decodeFromString<Map<String, Map<String, WaypointsUtils.WaypointPos>>>(response.body())
+
+                    WaypointsUtils.setWaypoints(data)
                     hasWaypoints = true
                     logger.info("[SCT]: Successfully fetched waypoints.")
                 } else {

@@ -1,9 +1,13 @@
 package io.github.chindeaone.collectiontracker.collections
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.collections.prices.BazaarPrices
-import io.github.chindeaone.collectiontracker.collections.prices.BazaarPrices.setPrices
+import io.github.chindeaone.collectiontracker.collections.prices.BazaarPrices.ItemPrices
+import io.github.chindeaone.collectiontracker.collections.prices.BazaarPrices.EnchantedPrices
 import io.github.chindeaone.collectiontracker.collections.prices.GemstonePrices
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.decodeFromJsonElement
 
 object BazaarCollectionsManager {
     var hasBazaarData: Boolean = false
@@ -14,61 +18,63 @@ object BazaarCollectionsManager {
     val multiEnchantedRecipes: MutableMap<String, MutableMap<String, Int>> = mutableMapOf()
     val multiSuperEnchantedRecipes: MutableMap<String, MutableMap<String, Int>> = mutableMapOf()
 
+    @Serializable
+    private data class BazaarCollectionData(
+        val prices: JsonElement? = null,
+        val recipe: Map<String, Int>? = null
+    )
+
     fun setPricesAndRecipes(json: String, type: String) {
-        enchantedRecipe.clear()
-        superEnchantedRecipe.clear()
-
-        val jsonObject = JsonParser.parseString(json).getAsJsonObject()
-
-        if (!jsonObject.has("prices") && !jsonObject.has("recipe")) {
-            setPrices(jsonObject.toString(), type)
+        val (prices, recipe) = jsonInstance.decodeFromString<BazaarCollectionData>(json)
+        if (prices == null && recipe == null) {
+            BazaarPrices.setPrices(json, type)
         } else {
-            val prices = jsonObject.getAsJsonObject("prices")
-            val recipe = jsonObject.getAsJsonObject("recipe")
-
-            val iterator = recipe.entrySet().iterator()
-
-            if (iterator.hasNext()) {
-                val entry = iterator.next()
-                enchantedRecipe[entry.key] = entry.value.asInt
-            }
-
-            if (iterator.hasNext()) {
-                val entry = iterator.next()
-                superEnchantedRecipe[entry.key] = entry.value.asInt
-            }
-            setPrices(prices.toString(), type)
+            applyRecipes(recipe)
+            applyPrices(prices, type, collection = null)
         }
+
         hasBazaarData = true
     }
 
     fun setPricesAndRecipes(collection: String, json: String, type: String) {
-        val jsonObject = JsonParser.parseString(json).getAsJsonObject()
-
-        if (jsonObject.has("prices") || jsonObject.has("recipe")) {
-            val prices = jsonObject.getAsJsonObject("prices")
-            val recipe = jsonObject.getAsJsonObject("recipe")
-
-            val enchanted: MutableMap<String, Int> = mutableMapOf()
-            val superEnchanted: MutableMap<String, Int> = mutableMapOf()
-
-            val iterator = recipe.entrySet().iterator()
-            if (iterator.hasNext()) {
-                val entry = iterator.next()
-                enchanted[entry.key] = entry.value.asInt
-            }
-            if (iterator.hasNext()) {
-                val entry = iterator.next()
-                superEnchanted[entry.key] = entry.value.asInt
-            }
-
-            multiEnchantedRecipes[collection] = enchanted
-            multiSuperEnchantedRecipes[collection] = superEnchanted
-            setPrices(collection, prices.toString(), type)
+        (val prices, val recipe) = jsonInstance.decodeFromString<BazaarCollectionData>(json)
+        if (prices == null && recipe == null) {
+            BazaarPrices.setPrices(collection, json, type) // raw shape
         } else {
-            setPrices(collection, jsonObject.toString(), type)
+            val recipeEntries = recipe.orEmpty().entries.toList()
+            multiEnchantedRecipes[collection] = recipeEntries.getOrNull(0)?.let { mutableMapOf(it.key to it.value) } ?: mutableMapOf()
+            multiSuperEnchantedRecipes[collection] = recipeEntries.getOrNull(1)?.let { mutableMapOf(it.key to it.value) } ?: mutableMapOf()
+            applyPrices(prices, type, collection)
         }
+
         hasBazaarData = true
+    }
+
+    private fun applyRecipes(recipe: Map<String, Int>?) {
+        val entries = recipe.orEmpty().entries.iterator()
+        if (entries.hasNext()) {
+            val first = entries.next()
+            enchantedRecipe[first.key] = first.value
+        }
+        if (entries.hasNext()) {
+            val second = entries.next()
+            superEnchantedRecipe[second.key] = second.value
+        }
+    }
+    private fun applyPrices(element: JsonElement?, type: String, collection: String?) {
+        if (element == null) return
+        when (type) {
+            "normal" -> {
+                val items = jsonInstance.decodeFromJsonElement<Map<String, ItemPrices>>(element)
+                if (collection == null) BazaarPrices.setPrices(items)
+                else BazaarPrices.setPrices(collection, items)
+            }
+            "enchanted" -> {
+                val enchanted = jsonInstance.decodeFromJsonElement<EnchantedPrices>(element)
+                if (collection == null) BazaarPrices.setPrices(enchanted)
+                else BazaarPrices.setPrices(collection, enchanted)
+            }
+        }
     }
 
     fun resetBazaarData() {

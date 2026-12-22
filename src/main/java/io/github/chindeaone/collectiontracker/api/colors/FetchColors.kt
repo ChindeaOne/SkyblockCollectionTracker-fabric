@@ -1,6 +1,5 @@
 package io.github.chindeaone.collectiontracker.api.colors
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.api.ApiManager
 import io.github.chindeaone.collectiontracker.utils.ColorUtils
 import org.apache.logging.log4j.LogManager
@@ -16,8 +15,8 @@ object FetchColors {
         ApiManager.requestAsync("${ApiManager.API_URL}/collection-colors")
             .thenAccept { response ->
                 if (response.statusCode() == 200) {
-                    val json = JsonParser.parseString(response.body()).asJsonObject
-                    ColorUtils.setupColors(json)
+                    ColorUtils.setupColors(response.body())
+
                     hasColors = true
                     logger.info("[SCT]: Successfully fetched colors data.")
                 } else {

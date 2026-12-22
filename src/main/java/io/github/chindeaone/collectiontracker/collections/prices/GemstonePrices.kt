@@ -1,8 +1,10 @@
 package io.github.chindeaone.collectiontracker.collections.prices
 
-import com.google.gson.JsonParser
 import io.github.chindeaone.collectiontracker.collections.BazaarCollectionsManager
 import io.github.chindeaone.collectiontracker.collections.GemstonesManager.GemstoneTier
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 object GemstonePrices {
     var gemstoneInstantBuyPrices: MutableMap<String, Double> = mutableMapOf()
@@ -11,38 +13,24 @@ object GemstonePrices {
     var multiGemstoneInstantBuyPrices: MutableMap<String, MutableMap<String, Double>> = mutableMapOf()
     var multiGemstoneInstantSellPrices: MutableMap<String, MutableMap<String, Double>> = mutableMapOf()
 
+    @Serializable
+    private data class GemstonePriceData(
+        @SerialName("INSTANT_BUY") val instantBuy: Map<String, Double>,
+        @SerialName("INSTANT_SELL") val instantSell: Map<String, Double>
+    )
+
     fun setPrices(json: String) {
-        val jsonObject = JsonParser.parseString(json).getAsJsonObject()
-        val instantSell = jsonObject.getAsJsonObject("INSTANT_SELL")
-        val instantBuy = jsonObject.getAsJsonObject("INSTANT_BUY")
-
-        for ((key, value) in instantSell.entrySet()) {
-            gemstoneInstantSellPrices[key] = value.asDouble
-        }
-
-        for ((key, value) in instantBuy.entrySet()) {
-            gemstoneInstantBuyPrices[key] = value.asDouble
-        }
+        (val instantBuy1 = instantBuy, val instantSell1 = instantSell) = jsonInstance.decodeFromString<GemstonePriceData>(json)
+        gemstoneInstantBuyPrices = instantBuy1.toMutableMap()
+        gemstoneInstantSellPrices = instantSell1.toMutableMap()
 
         BazaarCollectionsManager.hasBazaarData = true
     }
 
     fun setPrices(collection: String, json: String) {
-        val jsonObject = JsonParser.parseString(json).getAsJsonObject()
-        val instantSell = jsonObject.getAsJsonObject("INSTANT_SELL")
-        val instantBuy = jsonObject.getAsJsonObject("INSTANT_BUY")
-
-        val sellPrices: MutableMap<String, Double> = mutableMapOf()
-        for ((key, value) in instantSell.entrySet()) {
-            sellPrices[key] = value.asDouble
-        }
-        multiGemstoneInstantSellPrices[collection] = sellPrices
-
-        val buyPrices: MutableMap<String, Double> = mutableMapOf()
-        for ((key, value) in instantBuy.entrySet()) {
-            buyPrices[key] = value.asDouble
-        }
-        multiGemstoneInstantBuyPrices[collection] = buyPrices
+        (val instantBuy1 = instantBuy, val instantSell1 = instantSell) = jsonInstance.decodeFromString<GemstonePriceData>(json)
+        multiGemstoneInstantBuyPrices[collection] = instantBuy1.toMutableMap()
+        multiGemstoneInstantSellPrices[collection] = instantSell1.toMutableMap()
 
         BazaarCollectionsManager.hasBazaarData = true
     }

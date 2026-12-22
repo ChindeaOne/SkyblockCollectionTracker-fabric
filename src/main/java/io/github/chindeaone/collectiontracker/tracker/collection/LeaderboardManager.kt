@@ -4,18 +4,34 @@ import io.github.chindeaone.collectiontracker.commands.CollectionTracker
 import io.github.chindeaone.collectiontracker.config.includeWipedProfiles
 import io.github.chindeaone.collectiontracker.config.leaderboardPosition
 import io.github.chindeaone.collectiontracker.config.leaderboardPositions
+import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
+import io.github.chindeaone.collectiontracker.utils.PlayerData
+import kotlinx.serialization.Serializable
 
 object LeaderboardManager {
     @Volatile
-    private var currentLeaderboard = mutableListOf<LeaderboardEntry>()
+    private var currentLeaderboard: List<LeaderboardEntry> = emptyList()
     @Volatile
     private var skillLeaderboards = mutableMapOf<String, List<LeaderboardEntry>>()
 
-    fun set(entries: MutableList<LeaderboardEntry>) {
+    @Serializable
+    data class LeaderboardResponse(
+        val entries: List<LeaderboardEntryData> = emptyList()
+    )
+
+    @Serializable
+    data class LeaderboardEntryData(
+        val username: String,
+        val rank: Int,
+        val amount: Long,
+        val wiped: Boolean = false
+    )
+
+    fun set(entries: List<LeaderboardEntry>) {
         currentLeaderboard = entries
     }
 
-    fun setSkillLeaderboard(skill: String, entries: MutableList<LeaderboardEntry>) {
+    fun setSkillLeaderboard(skill: String, entries: List<LeaderboardEntry>) {
         skillLeaderboards[skill.lowercase()] = entries
     }
 
@@ -244,8 +260,20 @@ object LeaderboardManager {
         return index
     }
 
+    fun parseLeaderboard(json: String): List<LeaderboardEntry> =
+        jsonInstance.decodeFromString<LeaderboardResponse>(json).entries
+            .filterNot { it.username.equals(PlayerData.playerName, ignoreCase = true) }
+            .map { (val username, val rank, val amount, val wiped) ->
+                LeaderboardEntry(
+                    username = username,
+                    rank = rank,
+                    amount = amount,
+                    wiped = includeWipedProfiles && wiped
+                )
+            }
+
     fun clear() {
-        currentLeaderboard.clear()
+        currentLeaderboard = emptyList()
         skillLeaderboards.clear()
     }
 

@@ -1,6 +1,5 @@
 package io.github.chindeaone.collectiontracker.collections
 
-
 object GemstonesManager {
 
     enum class GemstoneTier(val displayName: String, val recipeAmount: Int) {

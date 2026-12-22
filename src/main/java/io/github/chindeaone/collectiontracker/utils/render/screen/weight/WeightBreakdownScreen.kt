@@ -12,7 +12,7 @@ class WeightBreakdownScreen(
     oldScreen: AbstractContainerScreen<*>?,
     private val weightName: String,
     private val widgetBgColor: Int,
-    private val weightEntries: Map<String, Float>,
+    private val weightEntries: Map<String, Double>,
     private val onBack: () -> Unit
 ): BaseScrollableScreen(oldScreen) {
 
@@ -23,8 +23,8 @@ class WeightBreakdownScreen(
     private val widgetHeight = 30
     private val verticalGap = 10
 
-    private val totalWeight: Float
-        get() = weightEntries["total"] ?: weightEntries["totalWeight"] ?: 0f
+    private val totalWeight: Double
+        get() = weightEntries["total"] ?: weightEntries["totalWeight"] ?: 0.0
 
     override val contentHeight: Int
         get() = calculateContentHeight()
@@ -66,8 +66,8 @@ class WeightBreakdownScreen(
         }
     }
 
-    private fun renderWeightEntry(context: GuiGraphicsExtractor, name: String, value: Float, x: Int, y: Int) {
-        val percentage = if (totalWeight == 0f) 0f else value / totalWeight * 100f
+    private fun renderWeightEntry(context: GuiGraphicsExtractor, name: String, value: Double, x: Int, y: Int) {
+        val percentage = if (totalWeight == 0.0) 0.0 else value / totalWeight * 100.0
 
         context.fill(x, y, x + widgetWidth, y + widgetHeight, widgetBgColor)
         val centerX = x + widgetWidth / 2

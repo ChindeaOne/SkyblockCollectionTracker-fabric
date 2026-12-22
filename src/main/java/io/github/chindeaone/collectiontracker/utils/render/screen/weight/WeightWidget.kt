@@ -18,8 +18,8 @@ class WeightWidget(
     width: Int,
     height: Int,
     val title: String,
-    val value: Float,
-    val totalWeight: Float,
+    val value: Double,
+    val totalWeight: Double,
     val bgColor: Int,
     val onClick: () -> Unit
 ): AbstractWidget(x, y, width, height, Component.literal(title)) {
