@@ -94,6 +94,8 @@ repositories {
 val accessWidener = rootProject.file("src/main/resources/skyblockcollectiontracker.accesswidener")
 val loomCache = rootProject.file(".gradle/loom-cache/${project.name}")
 
+loom.decompilerOptions.removeIf { it.name == "cfr" }
+
 loom.accessWidenerPath.set(
     sc.process(accessWidener, loomCache.resolve(accessWidener.name).path)
 )
@@ -133,7 +135,6 @@ kotlin {
             languageVersion = "2.5"
         }
     }
-    jvmToolchain(25)
 }
 
 tasks.processResources {
@@ -156,11 +157,6 @@ tasks.processResources {
 tasks.withType<JavaCompile>().configureEach {
     options.release.set(25)
     options.encoding = "UTF-8"
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.jar {
