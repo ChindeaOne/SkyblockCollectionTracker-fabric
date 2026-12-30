@@ -379,9 +379,12 @@ object CollectionParser {
                             }
                         }
 
-                    val gemstoneTotal = if (collectionList.contains("gemstone")) {
-                        MultiTrackingRates.seenGemstones.sumOf { gem -> getMultiGemstoneBazaarRate(gem) }
-                    } else 0.0
+                    val gemstoneTotal = collectionList
+                        .filter { it == "gemstone" || GemstonesManager.checkIfGemstone(it) }
+                        .sumOf { gem ->
+                            if (gem == "gemstone") MultiTrackingRates.seenGemstones.sumOf { gemstone -> getMultiGemstoneBazaarRate(gemstone) }
+                            else getMultiGemstoneBazaarRate(gem)
+                        }
 
                     normalAndEnchanted + gemstoneTotal
                 }
@@ -412,9 +415,12 @@ object CollectionParser {
                             }
                         }
 
-                    val gemstoneTotal = if (collectionList.contains("gemstone")) {
-                        MultiTrackingRates.seenGemstones.sumOf { gem -> getMultiGemstoneBazaarMade(gem) }
-                    } else 0.0
+                    val gemstoneTotal = collectionList
+                        .filter { it == "gemstone" || GemstonesManager.checkIfGemstone(it) }
+                        .sumOf { gem ->
+                            if (gem == "gemstone") MultiTrackingRates.seenGemstones.sumOf { gemstone -> getMultiGemstoneBazaarMade(gemstone) }
+                            else getMultiGemstoneBazaarMade(gem)
+                        }
 
                     normalAndEnchanted + gemstoneTotal
                 }
@@ -451,12 +457,7 @@ object CollectionParser {
         val [convertAmount, indicator] = getCompactedCollection(MultiTrackingRates.collectionMade.getOrDefault(coll, 0L), coll)
         val formatted = formatDouble(convertAmount)
 
-        val suffix = when {
-            coll == "gemstone" && addIndicator -> indicator
-            GemstonesManager.checkIfGemstone(coll) -> ""
-            addIndicator -> indicator
-            else -> ""
-        }
+        val suffix = if (addIndicator) indicator else ""
 
         return "${formatCollectionName(coll)} (session): $formatted$suffix"
     }
@@ -469,12 +470,7 @@ object CollectionParser {
         val [convertedRate, indicator] = getCompactedCollection(MultiTrackingRates.collectionRate.getOrDefault(coll, 0L), coll)
         val formatted = formatDouble(convertedRate)
 
-        val suffix = when {
-            coll == "gemstone" && addIndicator -> indicator
-            GemstonesManager.checkIfGemstone(coll) -> ""
-            addIndicator -> indicator
-            else -> ""
-        }
+        val suffix = if (addIndicator) indicator else ""
 
         return "${formatCollectionName(coll)} Coll/h: $formatted$suffix"
     }
@@ -491,7 +487,7 @@ object CollectionParser {
         }
 
         if (!useBazaar) {
-            val key = if (MultiTrackingRates.seenGemstones.contains(coll)) "${coll}_${GemstoneTier.ROUGH}".uppercase() else coll
+            val key = if (GemstonesManager.checkIfGemstone(coll)) "${coll}_${GemstoneTier.ROUGH}".uppercase() else coll
             val npcRate = MultiTrackingRates.moneyRateNPC.getOrDefault(key, -1.0)
             if (riftTracking) {
                 return "${formatCollectionName(coll)} Motes/h: ${StringUtils.formatDouble(npcRate)}"
@@ -515,7 +511,7 @@ object CollectionParser {
         }
 
         if (!useBazaar) {
-            val key = if (MultiTrackingRates.seenGemstones.contains(coll)) "${coll}_${GemstoneTier.ROUGH}".uppercase() else coll
+            val key = if (GemstonesManager.checkIfGemstone(coll)) "${coll}_${GemstoneTier.ROUGH}".uppercase() else coll
             val npcMoney = MultiTrackingRates.moneyMadeNPC.getOrDefault(key, -1.0)
             if (riftTracking) {
                 return "${formatCollectionName(coll)} Motes made: ${StringUtils.formatDouble(npcMoney)}"
@@ -558,10 +554,13 @@ object CollectionParser {
         }
 
         if (MultiTrackingHandler.isMultiTracking) {
-            if (collectionList.contains("gemstone")) {
+            val hasGemstone = collectionList.contains("gemstone") || collectionList.any { GemstonesManager.checkIfGemstone(it) }
+
+            if (hasGemstone) {
                 list.add("§eGemstone Tier: [${collectionGemstoneTier}]")
             }
-            if (collectionList.any { it != "gemstone" }) {
+
+            if (collectionList.any { it != "gemstone" && !GemstonesManager.checkIfGemstone(it) }) {
                 list.add("§eCollection Tier: [${collectionTier}]")
             }
         } else {
@@ -578,9 +577,10 @@ object CollectionParser {
         if (useBazaar) {
             list.add("§eBazaar Price: [Instant ${(if (bazaarPriceType == BazaarPriceType.INSTANT_BUY) "Buy" else "Sell")}]")
 
-            if (collectionList.contains("gemstone") || GemstonesManager.checkIfGemstone(collection)) {
+            if (collectionList.contains("gemstone") || GemstonesManager.checkIfGemstone(collection) || collectionList.any { GemstonesManager.checkIfGemstone(it) }) {
                 list.add("§eGemstone Price Tier: [${gemstoneTier}]")
             }
+
             if ("enchanted" == collectionType || CollectionsManager.multiCollectionTypes.containsValue("enchanted")) {
                 list.add("§eCollection Price Tier: [${bazaarType}]")
             }

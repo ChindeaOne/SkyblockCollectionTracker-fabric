@@ -72,13 +72,13 @@ object SacksTrackingManager {
 
         for (coll in CollectionTracker.collectionList) {
             val type = CollectionsManager.multiCollectionTypes[coll] ?: continue // gemstones
+            if (type == "gemstone") continue
 
             var totalAmount = 0L
             val normalizedEnchantedMap = normalizeMap(BazaarCollectionsManager.multiEnchantedRecipes.getOrDefault(coll, mapOf()), false, coll)
             val normalizedSuperEnchantedMap = normalizeMap(BazaarCollectionsManager.multiSuperEnchantedRecipes.getOrDefault(coll, mapOf()), true, coll)
 
             for ([itemName, amount] in sacksDetails) {
-
                 if ("enchanted" == type) {
                     val enchantedMultiplier = normalizedEnchantedMap[itemName]
                     val superEnchantedMultiplier = normalizedSuperEnchantedMap[itemName]
@@ -102,24 +102,29 @@ object SacksTrackingManager {
             if (totalAmount > 0) gains[coll] = totalAmount
         }
 
-        if (CollectionTracker.collectionList.contains("gemstone")) {
+        val trackedGemstones = CollectionTracker.collectionList.filter { GemstonesManager.checkIfGemstone(it) }
+        val trackingGeneralGemstone = CollectionTracker.collectionList.contains("gemstone")
+
+        if (trackedGemstones.isNotEmpty() || trackingGeneralGemstone) {
             var generalGemstoneGains = 0L
 
-            sacksDetails.entries.forEach { entry ->
-                val itemName = entry.key
-
-                if (itemName.contains("gemstone")) {
-                    val gain = entry.value.toLong() * getGemstoneMultiplier(itemName)
-                    generalGemstoneGains += gain
+            sacksDetails.entries.forEach { [name, amount] ->
+                if (name.contains("gemstone")) {
+                    val gain = amount * getGemstoneMultiplier(name)
 
                     var gemstoneType: String? = null
                     for (gem in GemstonesManager.gemstones) {
-                        if (itemName.contains(gem.lowercase())) {
+                        if (name.contains(gem.lowercase())) {
                             gemstoneType = gem.lowercase()
                             break
                         }
                     }
-                    if (gemstoneType != null) gains.merge(gemstoneType, gain, Long::plus)
+
+                    if (gemstoneType != null && (trackingGeneralGemstone || gemstoneType in trackedGemstones)) {
+                        gains.merge(gemstoneType, gain.toLong(), Long::plus)
+                    }
+
+                    if (trackingGeneralGemstone) generalGemstoneGains += gain.toLong()
                 }
             }
 

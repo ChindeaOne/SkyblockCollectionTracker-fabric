@@ -18,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.floor
 
 object MultiTrackingRates {
-
     // Collection tracking data
     val collectionAmounts = ConcurrentHashMap<String, Long>()
     val collectionRate = ConcurrentHashMap<String, Long>()
@@ -62,7 +61,7 @@ object MultiTrackingRates {
     fun setCollections(values: Map<String, Long>) {
         MultiTrackingHandler.initMultiTracking()
 
-        for ((coll, value) in values) {
+        for ([coll, value] in values) {
             lastApiCollections[coll] = value
             lastMultiCollectionUpdate = EpochMark.now()
             if (sessionStartCollections.getOrDefault(coll, -1L) == -1L) {
@@ -70,13 +69,9 @@ object MultiTrackingRates {
 
                 // Initialize NPC money maps for gemstones
                 if (coll == "gemstone") {
-                    GemstonesManager.gemstones.forEach { gemstoneType ->
-                        GemstoneTier.entries.forEach { tier ->
-                            val keyPrefix = ("${gemstoneType}_${tier.name}").uppercase()
-                            moneyRateNPC.putIfAbsent(keyPrefix, 0.0)
-                            moneyMadeNPC.putIfAbsent(keyPrefix, 0.0)
-                        }
-                    }
+                    GemstonesManager.gemstones.forEach { initGemstoneNpcKeys(it) }
+                } else if (GemstonesManager.checkIfGemstone(coll)) {
+                    initGemstoneNpcKeys(coll)
                 }
             }
             collectionAmounts[coll] = value
@@ -85,7 +80,7 @@ object MultiTrackingRates {
     }
 
     fun updateCollections(values: Map<String, Long>) {
-        for ((coll, newTotal) in values) {
+        for ([coll, newTotal] in values) {
             val previousTotal = lastApiCollections.getOrDefault(coll, newTotal)
             val gained = (newTotal - previousTotal).coerceAtLeast(0L)
 
@@ -98,7 +93,7 @@ object MultiTrackingRates {
     }
 
     fun calculateMultiRates(gains: Map<String, Long>) {
-        for ((coll, amount) in gains) {
+        for ([coll, amount] in gains) {
             val isGemstone = GemstonesManager.checkIfGemstone(coll)
             if (isGemstone) seenGemstones.add(coll)
 
@@ -129,7 +124,9 @@ object MultiTrackingRates {
         collectionMade[coll] = collectedSinceStart
         collectionRate[coll] = if (uptime > 0) (collectedSinceStart / (uptime / 3600.0)).toLong() else 0L
 
-        if (coll != "gemstone") {
+        if (GemstonesManager.checkIfGemstone(coll)) {
+            updateGemstoneDetailedRates(coll, collectedSinceStart, uptime)
+        } else if (coll != "gemstone") {
             // NPC Prices
             val npcPrice = NpcPrices.getNpcPrice(coll)
             moneyRateNPC[coll] = if (uptime > 0) (npcPrice * collectedSinceStart / (uptime / 3600.0)) else 0.0
@@ -137,9 +134,6 @@ object MultiTrackingRates {
 
             // Bazaar Prices
             if (BazaarCollectionsManager.hasBazaarData) updateBazaarRates(coll, collectedSinceStart, uptime)
-
-            // Special handling for gemstones
-            if (GemstonesManager.checkIfGemstone(coll)) updateGemstoneDetailedRates(coll, collectedSinceStart, uptime)
         }
 
         if (!MultiCollectionOverlay.trackingDirty) MultiCollectionOverlay.trackingDirty = true
@@ -277,6 +271,14 @@ object MultiTrackingRates {
                 tierMadeMap[BazaarPriceType.INSTANT_BUY] = floor(buyPrice * (collectedSinceStart / divisor))
                 tierMadeMap[BazaarPriceType.INSTANT_SELL] = floor(sellPrice * (collectedSinceStart / divisor))
             }
+        }
+    }
+
+    private fun initGemstoneNpcKeys(gemstoneType: String) {
+        GemstoneTier.entries.forEach { tier ->
+            val keyPrefix = ("${gemstoneType}_${tier.name}").uppercase()
+            moneyRateNPC.putIfAbsent(keyPrefix, 0.0)
+            moneyMadeNPC.putIfAbsent(keyPrefix, 0.0)
         }
     }
 
