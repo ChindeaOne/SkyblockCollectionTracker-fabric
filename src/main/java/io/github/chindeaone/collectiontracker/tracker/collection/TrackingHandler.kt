@@ -172,6 +172,7 @@ object TrackingHandler {
         if (!restart) {
             lastTrackTime = now
             clearFetchedData()
+            collection = ""
         } else lastTrackTime = now - 10.seconds
 
         setTrackingOverlayRendering(false)
@@ -201,8 +202,6 @@ object TrackingHandler {
 
         riftTracking = false
         InventoryListener.clearInventoryState()
-
-        collection = ""
     }
 
     fun pauseTracking() {

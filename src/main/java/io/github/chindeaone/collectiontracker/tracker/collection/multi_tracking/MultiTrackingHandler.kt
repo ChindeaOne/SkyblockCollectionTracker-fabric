@@ -80,8 +80,7 @@ object MultiTrackingHandler  {
         MultiDataFetcher.fetchMultiCollectionData()
 
         if (apiTracking) {
-            trackingTask = scheduler.scheduleWithFixedDelay(
-                { MultiDataFetcher.fetchMultiCollectionData(false) }, 5, 5, TimeUnit.MINUTES)
+            trackingTask = scheduler.scheduleWithFixedDelay({ MultiDataFetcher.fetchMultiCollectionData(false) }, 5, 5, TimeUnit.MINUTES)
         }
     }
 
@@ -165,6 +164,7 @@ object MultiTrackingHandler  {
         if (!restart) {
             multiLastTrackTime = now
             clearFetchedData()
+            collectionList.clear()
         } else multiLastTrackTime = now - 10.seconds
 
         setMultiTrackingOverlayRendering(false)
@@ -194,8 +194,6 @@ object MultiTrackingHandler  {
 
         riftTracking = false
         InventoryListener.clearInventoryState()
-
-        collectionList.clear()
     }
 
     fun pauseMultiTracking() {
@@ -317,7 +315,7 @@ object MultiTrackingHandler  {
             val effectiveBazaarType = getMultiSummaryBazaarType(coll)
 
             val formattedName = formatCollectionName(coll).toColor()
-            val (currentMoney, currentRate) = getMultiSummaryMoney(coll, shouldUseBazaar)
+            val [currentMoney, currentRate] = getMultiSummaryMoney(coll, shouldUseBazaar)
 
             totalMoneyMade += currentMoney
             totalMoneyRate += currentRate
@@ -325,10 +323,8 @@ object MultiTrackingHandler  {
             val collectionMade = MultiTrackingRates.collectionMade[coll] ?: 0L
             val collectionRate = MultiTrackingRates.collectionRate[coll] ?: 0L
 
-            val (compactedAmount, compactSuffix) =
-                getMultiSummaryCompactedCollection(collectionMade, coll)
-            val (compactedRate, _) =
-                getMultiSummaryCompactedCollection(collectionRate, coll)
+            val [compactedAmount, compactSuffix] = getMultiSummaryCompactedCollection(collectionMade, coll)
+            val [compactedRate, _] = getMultiSummaryCompactedCollection(collectionRate, coll)
 
             val isEnchantedCollection = multiCollectionTypes[coll] == "enchanted"
 
@@ -382,7 +378,7 @@ object MultiTrackingHandler  {
             for (gemstone in MultiTrackingRates.seenGemstones) {
                 val formattedName = formatCollectionName(gemstone).toColor()
 
-                val (gemMoney, gemRate) = getMultiSummaryMoney(gemstone, shouldUseBazaar)
+                val [gemMoney, gemRate] = getMultiSummaryMoney(gemstone, shouldUseBazaar)
 
                 totalGemstoneMoneyMade += gemMoney
                 totalGemstoneMoneyRate += gemRate
@@ -390,8 +386,8 @@ object MultiTrackingHandler  {
                 val amount = MultiTrackingRates.collectionMade[gemstone] ?: 0L
                 val rate = MultiTrackingRates.collectionRate[gemstone] ?: 0L
 
-                val (compactedAmount, _) = getMultiSummaryCompactedCollection(amount, gemstone)
-                val (compactedRate, _) = getMultiSummaryCompactedCollection(rate, gemstone)
+                val [compactedAmount, _] = getMultiSummaryCompactedCollection(amount, gemstone)
+                val [compactedRate, _] = getMultiSummaryCompactedCollection(rate, gemstone)
 
                 val line = Component.literal("    - ").append(formattedName)
                 line.append("§r: ")
@@ -459,18 +455,12 @@ object MultiTrackingHandler  {
             val totalColl = MultiTrackingRates.collectionMade["gemstone"] ?: 0L
             val totalRate = MultiTrackingRates.collectionRate["gemstone"] ?: 0L
 
-            val (compactedAmount, _) =
-                getMultiSummaryCompactedCollection(totalColl, "gemstone")
-            val (compactedRate, _) =
-                getMultiSummaryCompactedCollection(totalRate, "gemstone")
+            val [compactedAmount, _] = getMultiSummaryCompactedCollection(totalColl, "gemstone")
+            val [compactedRate, _] = getMultiSummaryCompactedCollection(totalRate, "gemstone")
 
             when (summaryStatsName) {
                 "COLLECTION" -> {
-                    summaryLine.append(
-                        "§f${formatDouble(compactedAmount)} " +
-                                "§7(${formatDouble(compactedRate)}/h) " +
-                                "§8[${collectionGemstoneTier.displayName}]"
-                    )
+                    summaryLine.append("§f${formatDouble(compactedAmount)} " + "§7(${formatDouble(compactedRate)}/h) " + "§8[${collectionGemstoneTier.displayName}]")
                 }
 
                 "MONEY" -> {
@@ -488,11 +478,7 @@ object MultiTrackingHandler  {
                 }
 
                 "BOTH" -> {
-                    summaryLine.append(
-                        "§f${formatDouble(compactedAmount)} " +
-                                "§7(${formatDouble(compactedRate)}/h) " +
-                                "§8[${collectionGemstoneTier.displayName}]   "
-                    )
+                    summaryLine.append("§f${formatDouble(compactedAmount)} " + "§7(${formatDouble(compactedRate)}/h) " + "§8[${collectionGemstoneTier.displayName}]   ")
 
                     summaryLine.append(
                         getMultiSummaryMoneyText(
@@ -559,9 +545,7 @@ object MultiTrackingHandler  {
         if (!shouldUseBazaar) {
             val key = if (GemstonesManager.checkIfGemstone(coll)) {
                 "${coll}_${GemstoneTier.ROUGH}".uppercase()
-            } else {
-                coll
-            }
+            } else coll
 
             return Pair(
                 MultiTrackingRates.moneyMadeNPC.getOrDefault(key, 0.0),
