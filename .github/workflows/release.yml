@@ -27,18 +27,16 @@ jobs:
         uses: actions/setup-java@v6.3.0
         with:
           java-version: '25'
-          distribution: 'microsoft'
+          distribution: 'temurin'
 
       - name: setup gradle
         uses: gradle/actions/setup-gradle@v6
-      - name: make gradle wrapper executable
-        run: chmod +x ./gradlew
 
       # Build for the matrix version
       - name: "Stonecutter: set active to ${{ matrix.version }}"
         run: ./gradlew stonecutterSwitchTo${{ matrix.version }} --no-daemon --stacktrace
       - name: Build ${{ matrix.version }}
-        run: ./gradlew :${{ matrix.version }}:clean :${{ matrix.version }}:build --no-daemon --stacktrace
+        run: ./gradlew :${{ matrix.version }} :${{ matrix.version }}:build --no-daemon --stacktrace
       - name: Upload release jar
         uses: actions/upload-artifact@v7.0.2
         with:
