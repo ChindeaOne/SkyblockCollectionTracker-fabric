@@ -10,6 +10,11 @@
 
 ---
 
+**Q: How do I make tracking start automatically?**  
+**A:** Enable **Auto Tracking** under **Tracking**, then use `/sct track` once with the collection(s) you want. From then on, tracking starts when you mine one of their blocks. `/sct stop collection` shows the summary, and a new session starts when you mine again. To switch collections, use `/sct track` with other ones. To stop completely, disable the option.
+
+---
+
 **Q: Why do I get prompted to input some values when starting tracking?**  
 **A:** Your Collection API is disabled or the backend rate limit has been reached.
 

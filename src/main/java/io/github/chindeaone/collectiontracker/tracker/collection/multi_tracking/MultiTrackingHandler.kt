@@ -16,6 +16,7 @@ import io.github.chindeaone.collectiontracker.commands.CollectionTracker.collect
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker.riftTracking
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker.scheduler
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker.trackingTask
+import io.github.chindeaone.collectiontracker.config.ConfigHelper
 import io.github.chindeaone.collectiontracker.config.apiTracking
 import io.github.chindeaone.collectiontracker.config.bazaarPriceType
 import io.github.chindeaone.collectiontracker.config.bazaarType
@@ -30,6 +31,7 @@ import io.github.chindeaone.collectiontracker.config.useBazaar
 import io.github.chindeaone.collectiontracker.gui.OverlayManager.setMultiTrackingOverlayRendering
 import io.github.chindeaone.collectiontracker.gui.overlays.MultiCollectionOverlay
 import io.github.chindeaone.collectiontracker.gui.overlays.saveMilestonesProgress
+import io.github.chindeaone.collectiontracker.tracker.collection.AutoTracker
 import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiDataFetcher.clearAllCache
 import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiDataFetcher.clearCollectionCache
 import io.github.chindeaone.collectiontracker.utils.ColorUtils
@@ -92,6 +94,8 @@ object MultiTrackingHandler  {
         isMultiTracking = true
         isMultiPaused = false
         leaderboardTrackingInitialized = collectionLeaderboard
+
+        ConfigHelper.setLastTrackedCollections(collectionList.toList())
     }
 
     fun stopMultiTrackingManual() {
@@ -163,6 +167,7 @@ object MultiTrackingHandler  {
         val now = EpochMark.now()
         if (!restart) {
             multiLastTrackTime = now
+            AutoTracker.onStop()
             clearFetchedData()
             collectionList.clear()
         } else multiLastTrackTime = now - 10.seconds

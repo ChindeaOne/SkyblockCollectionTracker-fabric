@@ -57,6 +57,17 @@ class Tracking {
 
     @Expose
     @ConfigOption(
+        name = "Auto Tracking",
+        desc = "Start tracking your last collection(s) when you mine one of their blocks. Use `/sct track <collection>` once to choose them.\n\n§eNote: This also starts a new session if you keep mining after `/sct stop collection`."
+    )
+    @ConfigEditorBoolean
+    var autoTracking: Boolean = false
+
+    @Expose
+    var lastTrackedCollections: List<String> = emptyList()
+
+    @Expose
+    @ConfigOption(
         name = "Format values",
         desc = "Show formatted values (e.g. 1M) instead of full values for all overlays and summaries."
     )

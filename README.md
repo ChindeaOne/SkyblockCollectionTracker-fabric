@@ -39,6 +39,7 @@
 
 - Track collection progress and profit using sack messages, via `/sct track <collection>`.
 - Supports multi-tracking via `/sct track <collection1> <collection2> ...`.
+- Option to start tracking your last collection(s) automatically when you mine one of their blocks.
 - Option to track via Hypixel's API instead of sacks.
 - NPC and Bazaar prices for profit calculations.
 - Option to display enchanted/super enchanted/gemstone tier instead of base collection(s).

@@ -172,10 +172,8 @@ object CommandRegistry {
                         return@executes 1
                     }
 
-                    if (foundCollections.size > 1 || (foundCollections.size == 1 && foundCollections[0].equals("gemstone", ignoreCase = true))) {
-                        CollectionTracker.startMultiTracking(foundCollections)
-                    } else if (foundCollections.size == 1) {
-                        CollectionTracker.startTracking(foundCollections[0])
+                    if (foundCollections.isNotEmpty()) {
+                        CollectionTracker.startTracking(foundCollections)
                     } else {
                         CollectionTracker.startTracking(input)
                     }
