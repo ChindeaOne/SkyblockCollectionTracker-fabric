@@ -31,7 +31,7 @@ object ConfigStateUtils {
 
         checkApiTracking()
         checkCollectionLeaderboard()
-        checkGemstoneLeaderboard()
+        checkMultiCollectionLeaderboard()
         checkCollectionBazaar()
         checkMultiCollectionBazaar()
         checkSkillTracking()
@@ -58,10 +58,8 @@ object ConfigStateUtils {
         }
     }
 
-    private fun checkGemstoneLeaderboard() {
-        val trackingGemstoneOnly = CollectionTracker.collectionList.size == 1 && CollectionTracker.collectionList.contains("gemstone")
-
-        if (MultiTrackingHandler.isMultiTracking && trackingGemstoneOnly &&
+    private fun checkMultiCollectionLeaderboard() {
+        if (MultiTrackingHandler.isMultiTracking &&
             collectionLeaderboard &&
             !MultiTrackingHandler.leaderboardTrackingInitialized) {
 

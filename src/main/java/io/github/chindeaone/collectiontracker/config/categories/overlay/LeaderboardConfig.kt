@@ -55,4 +55,7 @@ class LeaderboardConfig {
 
     @Expose
     var leaderboardPositions: Map<String, Int> = emptyMap()
+
+    @Expose
+    var multiLeaderboardCollection: String = ""
 }

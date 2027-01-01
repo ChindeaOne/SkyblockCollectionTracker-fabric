@@ -18,8 +18,6 @@ import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.concurrent.atomics.AtomicBoolean
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -32,8 +30,7 @@ object DataFetcher {
     private val CACHE_LIFESPAN: Duration = 4.minutes
     private val LEADERBOARD_CACHE_LIFESPAN: Duration = 1.hours
 
-    @OptIn(ExperimentalAtomicApi::class)
-    private val leaderboardFetchInProgress: AtomicBoolean = AtomicBoolean(false)
+    private val leaderboardFetchInProgress: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     private val logger: Logger = LogManager.getLogger(DataFetcher::class.java)
 
@@ -121,25 +118,23 @@ object DataFetcher {
         logger.info("[SCT]: Collection data caches have been cleared.")
     }
 
-    @OptIn(ExperimentalAtomicApi::class)
     fun clearAllCache() {
         clearCollectionCache()
-        leaderboardFetchInProgress.store(false)
+        leaderboardFetchInProgress.clear()
         leaderboardCacheTimestamps.clear()
         LeaderboardManager.clear()
         logger.info("[SCT]: All data caches, including leaderboard, have been cleared.")
     }
 
-    @OptIn(ExperimentalAtomicApi::class)
     fun fetchLeaderboardData(targetCollection: String): CompletableFuture<Void> {
         if (targetCollection.isEmpty()) return CompletableFuture.completedFuture(null)
         if (!collectionLeaderboard) return CompletableFuture.completedFuture(null)
-        if (!leaderboardFetchInProgress.compareAndSet(expectedValue = false, newValue = true)) return CompletableFuture.completedFuture(null)
+        if (!leaderboardFetchInProgress.add(targetCollection)) return CompletableFuture.completedFuture(null)
 
         return try {
             val lastFetched = leaderboardCacheTimestamps[targetCollection]
             if (lastFetched != null && lastFetched.timePassedSince() < LEADERBOARD_CACHE_LIFESPAN) {
-                leaderboardFetchInProgress.store(false)
+                leaderboardFetchInProgress.remove(targetCollection)
                 return CompletableFuture.completedFuture(null)
             } else {
                 logger.info("[SCT]: Fetching leaderboard data for collection: $targetCollection")
@@ -153,19 +148,19 @@ object DataFetcher {
 
                     val entries = LeaderboardManager.parseLeaderboard(jsonData)
 
-                    LeaderboardManager.set(entries)
+                    LeaderboardManager.set(targetCollection, entries)
                     leaderboardCacheTimestamps[targetCollection] = EpochMark.now()
                     logger.info("[SCT]: Leaderboard data successfully fetched and updated for collection: $targetCollection")
                 }.exceptionally { throwable ->
                     logger.error("[SCT]: Error fetching leaderboard data: ${throwable.message}", throwable)
                     null
                 }.whenComplete { _, _ ->
-                    leaderboardFetchInProgress.store(false)
+                    leaderboardFetchInProgress.remove(targetCollection)
                 }
             }
         } catch (e: Exception) {
             logger.error("[SCT]: Error fetching leaderboard data: ${e.message}", e)
-            leaderboardFetchInProgress.store(false)
+            leaderboardFetchInProgress.remove(targetCollection)
             CompletableFuture.failedFuture(e)
         }
     }

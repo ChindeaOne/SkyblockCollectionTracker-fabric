@@ -13,6 +13,8 @@ import io.github.chindeaone.collectiontracker.collections.prices.GemstonePrices
 import io.github.chindeaone.collectiontracker.collections.prices.NpcPrices
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker.collection
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker.collectionList
+import io.github.chindeaone.collectiontracker.commands.CollectionTracker.leaderboardCollection
+import io.github.chindeaone.collectiontracker.commands.CollectionTracker.leaderboardCollections
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker.riftTracking
 import io.github.chindeaone.collectiontracker.config.bazaarPriceType
 import io.github.chindeaone.collectiontracker.config.bazaarType
@@ -438,7 +440,7 @@ object CollectionParser {
 
     private fun handleMultiCollection(coll: String): String {
         var rankSuffix = ""
-        if ("gemstone" == coll && collectionLeaderboard && MultiTrackingRates.playerCurrentRank != -1) {
+        if (coll == leaderboardCollection && collectionLeaderboard && MultiTrackingRates.playerCurrentRank != -1) {
             rankSuffix = if (MultiTrackingRates.playerCurrentRank == 10001) " [Too low]"
             else " [#${MultiTrackingRates.playerCurrentRank}]"
         }
@@ -524,18 +526,20 @@ object CollectionParser {
     }
 
     private fun handleMultiLeaderboard(list: MutableList<String>) {
-        if (collectionLeaderboard) {
-            val tracked: MutableList<String> = collectionList
-            if (tracked.size == 1 && tracked.contains("gemstone")) {
-                addIfNotNull(list, "")
-                addIfNotNull(list, handleMultiNextPosition())
-                addIfNotNull(list, handleMultiCollectionTillNextRank())
-                addIfNotNull(list, handleMultiEta())
-                addIfNotNull(list, "")
-                addIfNotNull(list, handleMultiPreviousPosition())
-                addIfNotNull(list, handleMultiCollectionAbovePreviousRank())
-            }
+        if (!collectionLeaderboard) return
+        val coll = leaderboardCollection ?: return
+
+        addIfNotNull(list, "")
+        // The collection stat already shows the rank
+        if (collectionList.size > 1 && trackingOptions != MultiCollectionConfig.TrackingOptions.COLLECTION) {
+            addIfNotNull(list, handleMultiCollection(coll))
         }
+        addIfNotNull(list, handleMultiNextPosition())
+        addIfNotNull(list, handleMultiCollectionTillNextRank())
+        addIfNotNull(list, handleMultiEta())
+        addIfNotNull(list, "")
+        addIfNotNull(list, handleMultiPreviousPosition())
+        addIfNotNull(list, handleMultiCollectionAbovePreviousRank())
     }
 
     private fun handleMultiCollectionSinceLastTimer(): String {
@@ -550,6 +554,9 @@ object CollectionParser {
 
         if (MultiTrackingHandler.isMultiTracking) {
             list.add("§eStats: [$trackingOptions]")
+            if (collectionLeaderboard && leaderboardCollections.size > 1) {
+                list.add("§eLeaderboard: [${formatCollectionName(leaderboardCollection!!)}]")
+            }
             list.add("")
         }
 
