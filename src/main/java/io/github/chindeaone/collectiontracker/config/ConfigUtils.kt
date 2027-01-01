@@ -253,6 +253,8 @@ val enableCustomRWColor: Boolean get() = riftweightColorConfig.enableCustomColor
 // Collection Tracking Config Accessors
 val trackingConfig: Tracking get() = modConfig.tracking
 val apiTracking: Boolean get() = trackingConfig.apiTracking
+val autoTracking: Boolean get() = trackingConfig.autoTracking
+val lastTrackedCollections: List<String> get() = trackingConfig.lastTrackedCollections
 val overlayTextColor: Boolean get() = trackingConfig.overlayTextColor
 val formattedValues: Boolean get() = trackingConfig.formattedValues
 val collectionConfig: CollectionConfig get() = trackingConfig.collectionConfig
@@ -826,6 +828,10 @@ object ConfigHelper {
 
     fun setApiTracking(enabled: Boolean) {
         trackingConfig.apiTracking = enabled
+    }
+
+    fun setLastTrackedCollections(collections: List<String>) {
+        trackingConfig.lastTrackedCollections = collections
     }
 
     fun saveMilestones(map: Map<String, Milestone>) {

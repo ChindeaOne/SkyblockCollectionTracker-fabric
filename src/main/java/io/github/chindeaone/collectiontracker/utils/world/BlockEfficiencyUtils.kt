@@ -138,11 +138,13 @@ object BlockEfficiencyUtils {
         return MiningMapping.collectionPerBlock[block]
     }
 
-    private fun isTrackedCollection(block: Block): Boolean {
-        val coll = resolveCollection(block) ?: return false
-        if (CollectionTracker.collection == coll) return true
+    private fun isTrackedCollection(block: Block) =
+        CollectionTracker.collection == resolveCollection(block) || isCollectionBlock(block, CollectionTracker.collectionList)
 
-        return CollectionTracker.collectionList.any {
+    fun isCollectionBlock(block: Block, collections: List<String>): Boolean {
+        val coll = resolveCollection(block) ?: return false
+
+        return collections.any {
             it == coll || (it == "gemstone" && coll in MiningMapping.gemstoneCollections)
         }
     }

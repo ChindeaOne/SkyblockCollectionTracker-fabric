@@ -15,6 +15,7 @@ import io.github.chindeaone.collectiontracker.commands.CollectionTracker.collect
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker.riftTracking
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker.scheduler
 import io.github.chindeaone.collectiontracker.commands.CollectionTracker.trackingTask
+import io.github.chindeaone.collectiontracker.config.ConfigHelper
 import io.github.chindeaone.collectiontracker.config.apiTracking
 import io.github.chindeaone.collectiontracker.config.bazaarPriceType
 import io.github.chindeaone.collectiontracker.config.bazaarType
@@ -97,6 +98,8 @@ object TrackingHandler {
         startTime = EpochMark.now()
         pauseDuration = Duration.ZERO
 
+        ConfigHelper.setLastTrackedCollections(listOf(collection))
+
         if (collectionType == null) logger.error("[SCT]: Collection type is null for collection $collection")
     }
 
@@ -171,6 +174,7 @@ object TrackingHandler {
         val now = EpochMark.now()
         if (!restart) {
             lastTrackTime = now
+            AutoTracker.onStop()
             clearFetchedData()
             collection = ""
         } else lastTrackTime = now - 10.seconds

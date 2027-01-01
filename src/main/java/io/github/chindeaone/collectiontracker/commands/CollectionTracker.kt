@@ -4,6 +4,7 @@ import io.github.chindeaone.collectiontracker.api.bazaarapi.FetchBazaarPrice
 import io.github.chindeaone.collectiontracker.collections.CollectionsManager
 import io.github.chindeaone.collectiontracker.config.ConfigHelper
 import io.github.chindeaone.collectiontracker.tracker.collection.DataFetcher
+import io.github.chindeaone.collectiontracker.tracker.collection.AutoTracker
 import io.github.chindeaone.collectiontracker.tracker.collection.TrackingHandler
 import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiTrackingHandler
 import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
@@ -28,6 +29,16 @@ object CollectionTracker {
     var riftTracking = false
 
     private val logger: Logger = LogManager.getLogger(CollectionTracker::class.java)
+
+    fun startTracking(collections: List<String>) {
+        AutoTracker.onStartAttempt()
+
+        if (collections.size > 1 || collections[0].equals("gemstone", ignoreCase = true)) {
+            startMultiTracking(collections.toMutableList())
+        } else {
+            startTracking(collections[0])
+        }
+    }
 
     fun startTracking(coll: String) {
         try {

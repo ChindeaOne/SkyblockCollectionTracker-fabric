@@ -1,5 +1,6 @@
 package io.github.chindeaone.collectiontracker.mixins;
 
+import io.github.chindeaone.collectiontracker.tracker.collection.AutoTracker;
 import io.github.chindeaone.collectiontracker.utils.HypixelUtils;
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils;
 import io.github.chindeaone.collectiontracker.utils.world.BlockEfficiencyUtils;
@@ -26,5 +27,6 @@ public class MultiPlayerGameModeMixin {
 
         BlockState state = level.getBlockState(pos);
         BlockEfficiencyUtils.onStartMining(pos, state);
+        AutoTracker.onStartMining(state.getBlock());
     }
 }
