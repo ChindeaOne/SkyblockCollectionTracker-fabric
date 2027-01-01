@@ -4,13 +4,18 @@ import io.github.chindeaone.collectiontracker.commands.CollectionTracker
 import io.github.chindeaone.collectiontracker.config.includeWipedProfiles
 import io.github.chindeaone.collectiontracker.config.leaderboardPosition
 import io.github.chindeaone.collectiontracker.config.leaderboardPositions
+import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiTrackingHandler
 import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.PlayerData
 import kotlinx.serialization.Serializable
+import java.util.concurrent.ConcurrentHashMap
 
 object LeaderboardManager {
-    @Volatile
-    private var currentLeaderboard: List<LeaderboardEntry> = emptyList()
+    private val collectionLeaderboards = ConcurrentHashMap<String, List<LeaderboardEntry>>()
+    private val currentLeaderboard: List<LeaderboardEntry>
+        get() = collectionLeaderboards[currentCollection].orEmpty()
+    private val currentCollection: String
+        get() = if (MultiTrackingHandler.isMultiTracking) CollectionTracker.leaderboardCollection ?: "" else CollectionTracker.collection
     @Volatile
     private var skillLeaderboards = mutableMapOf<String, List<LeaderboardEntry>>()
 
@@ -27,8 +32,8 @@ object LeaderboardManager {
         val wiped: Boolean = false
     )
 
-    fun set(entries: List<LeaderboardEntry>) {
-        currentLeaderboard = entries
+    fun set(collection: String, entries: List<LeaderboardEntry>) {
+        collectionLeaderboards[collection] = entries
     }
 
     fun setSkillLeaderboard(skill: String, entries: List<LeaderboardEntry>) {
@@ -139,7 +144,7 @@ object LeaderboardManager {
 
         // Custom position
         if (leaderboardPosition && leaderboardPositions.isNotEmpty()) {
-            val position = leaderboardPositions["gemstone"]
+            val position = leaderboardPositions[currentCollection]
 
             if (position != null) {
                 val playerEntry = getPlayerEntryRaw(amount)
@@ -273,7 +278,7 @@ object LeaderboardManager {
             }
 
     fun clear() {
-        currentLeaderboard = emptyList()
+        collectionLeaderboards.clear()
         skillLeaderboards.clear()
     }
 

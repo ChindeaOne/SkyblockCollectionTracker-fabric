@@ -270,6 +270,7 @@ val previousPosition: Boolean get() = leaderboardOverlay.previousPosition
 val includeWipedProfiles: Boolean get() = leaderboardOverlay.includeWipedProfiles
 val leaderboardPosition: Boolean get() = leaderboardOverlay.leaderboardPosition
 val leaderboardPositions: Map<String, Int> get() = leaderboardOverlay.leaderboardPositions
+val multiLeaderboardCollection: String get() = leaderboardOverlay.multiLeaderboardCollection
 
 // Multi Collection Tracking Config Accessors
 val multiCollectionOverlay: MultiCollectionConfig get() = trackingConfig.multiCollectionConfig
@@ -834,6 +835,10 @@ object ConfigHelper {
 
     fun saveLeaderboardPositions(map : Map<String, Int>) {
         leaderboardOverlay.leaderboardPositions = map
+    }
+
+    fun setMultiLeaderboardCollection(collection: String) {
+        leaderboardOverlay.multiLeaderboardCollection = collection
     }
 
     fun setHotxDataFetched(fetched: Boolean) {

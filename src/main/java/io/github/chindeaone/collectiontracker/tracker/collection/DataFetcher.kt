@@ -9,6 +9,7 @@ import io.github.chindeaone.collectiontracker.config.apiTracking
 import io.github.chindeaone.collectiontracker.config.collectionLeaderboard
 import io.github.chindeaone.collectiontracker.utils.render.screen.CollectionScreen
 import io.github.chindeaone.collectiontracker.tracker.collection.TrackingHandler.isTracking
+import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiTrackingHandler
 import io.github.chindeaone.collectiontracker.utils.EpochMark
 import io.github.chindeaone.collectiontracker.utils.JsonUtils.jsonInstance
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
@@ -18,8 +19,7 @@ import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.concurrent.atomics.AtomicBoolean
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -31,9 +31,9 @@ object DataFetcher {
     private val leaderboardCacheTimestamps: MutableMap<String, EpochMark> = ConcurrentHashMap()
     private val CACHE_LIFESPAN: Duration = 4.minutes
     private val LEADERBOARD_CACHE_LIFESPAN: Duration = 1.hours
+    private const val LEADERBOARD_RETRY_SECONDS = 30L
 
-    @OptIn(ExperimentalAtomicApi::class)
-    private val leaderboardFetchInProgress: AtomicBoolean = AtomicBoolean(false)
+    private val leaderboardFetchInProgress: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     private val logger: Logger = LogManager.getLogger(DataFetcher::class.java)
 
@@ -121,25 +121,23 @@ object DataFetcher {
         logger.info("[SCT]: Collection data caches have been cleared.")
     }
 
-    @OptIn(ExperimentalAtomicApi::class)
     fun clearAllCache() {
         clearCollectionCache()
-        leaderboardFetchInProgress.store(false)
+        leaderboardFetchInProgress.clear()
         leaderboardCacheTimestamps.clear()
         LeaderboardManager.clear()
         logger.info("[SCT]: All data caches, including leaderboard, have been cleared.")
     }
 
-    @OptIn(ExperimentalAtomicApi::class)
-    fun fetchLeaderboardData(targetCollection: String): CompletableFuture<Void> {
+    fun fetchLeaderboardData(targetCollection: String, isRetry: Boolean = false): CompletableFuture<Void> {
         if (targetCollection.isEmpty()) return CompletableFuture.completedFuture(null)
         if (!collectionLeaderboard) return CompletableFuture.completedFuture(null)
-        if (!leaderboardFetchInProgress.compareAndSet(expectedValue = false, newValue = true)) return CompletableFuture.completedFuture(null)
+        if (!leaderboardFetchInProgress.add(targetCollection)) return CompletableFuture.completedFuture(null)
 
         return try {
             val lastFetched = leaderboardCacheTimestamps[targetCollection]
             if (lastFetched != null && lastFetched.timePassedSince() < LEADERBOARD_CACHE_LIFESPAN) {
-                leaderboardFetchInProgress.store(false)
+                leaderboardFetchInProgress.remove(targetCollection)
                 return CompletableFuture.completedFuture(null)
             } else {
                 logger.info("[SCT]: Fetching leaderboard data for collection: $targetCollection")
@@ -147,26 +145,38 @@ object DataFetcher {
                 EliteApiFetcher.fetchCollectionLeaderboard(targetCollection).thenAccept { jsonData ->
                     if (jsonData == null) {
                         logger.error("[SCT]: Failed to fetch leaderboard data from the Elite API")
-                        ChatUtils.sendMessage("§cFailed to fetch leaderboard data.")
+                        if (!isRetry) ChatUtils.sendMessage("§cFailed to fetch leaderboard data. Retrying in the background.")
+                        scheduleLeaderboardRetry(targetCollection)
                         return@thenAccept
                     }
 
                     val entries = LeaderboardManager.parseLeaderboard(jsonData)
 
-                    LeaderboardManager.set(entries)
+                    LeaderboardManager.set(targetCollection, entries)
                     leaderboardCacheTimestamps[targetCollection] = EpochMark.now()
                     logger.info("[SCT]: Leaderboard data successfully fetched and updated for collection: $targetCollection")
                 }.exceptionally { throwable ->
                     logger.error("[SCT]: Error fetching leaderboard data: ${throwable.message}", throwable)
                     null
                 }.whenComplete { _, _ ->
-                    leaderboardFetchInProgress.store(false)
+                    leaderboardFetchInProgress.remove(targetCollection)
                 }
             }
         } catch (e: Exception) {
             logger.error("[SCT]: Error fetching leaderboard data: ${e.message}", e)
-            leaderboardFetchInProgress.store(false)
+            leaderboardFetchInProgress.remove(targetCollection)
             CompletableFuture.failedFuture(e)
+        }
+    }
+
+    private fun scheduleLeaderboardRetry(targetCollection: String) {
+        CompletableFuture.delayedExecutor(LEADERBOARD_RETRY_SECONDS, TimeUnit.SECONDS).execute {
+            val shownCollection = when {
+                MultiTrackingHandler.isMultiTracking -> CollectionTracker.leaderboardCollection
+                isTracking -> collection
+                else -> null
+            }
+            if (shownCollection == targetCollection) fetchLeaderboardData(targetCollection, true)
         }
     }
 }

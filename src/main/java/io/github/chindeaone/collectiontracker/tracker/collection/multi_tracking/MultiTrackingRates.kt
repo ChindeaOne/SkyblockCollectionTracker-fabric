@@ -142,19 +142,20 @@ object MultiTrackingRates {
     }
 
     fun updateMultiLeaderboardStats() {
-        if (!collectionLeaderboard || CollectionTracker.collectionList.size != 1 || !CollectionTracker.collectionList.contains("gemstone")) return
+        if (!collectionLeaderboard) return
+        val coll = CollectionTracker.leaderboardCollection ?: return
 
-        val currentGemstoneAmount = collectionAmounts["gemstone"] ?: 0L
-        playerCurrentRank = LeaderboardManager.getPlayerRank(currentGemstoneAmount)
+        val currentAmount = collectionAmounts[coll] ?: 0L
+        playerCurrentRank = LeaderboardManager.getPlayerRank(currentAmount)
 
-        val nextEntry = LeaderboardManager.getNextRankEntry(currentGemstoneAmount)
+        val nextEntry = LeaderboardManager.getNextRankEntry(currentAmount)
         if (nextEntry != null) {
             nextRankUsername = nextEntry.username
             nextRankAmount = nextEntry.amount
-            collectionTillNextRank = nextRankAmount - currentGemstoneAmount
+            collectionTillNextRank = nextRankAmount - currentAmount
             isNextWiped = nextEntry.wiped
 
-            val currentRate = collectionRate["gemstone"] ?: 0L
+            val currentRate = collectionRate[coll] ?: 0L
             if (currentRate > 0) {
                 val seconds = (collectionTillNextRank / (currentRate / 3600.0)).toLong()
                 etaToNextRank = StringUtils.formatCompactTime(seconds)
@@ -169,11 +170,11 @@ object MultiTrackingRates {
             isNextWiped = false
         }
 
-        val previousEntry = LeaderboardManager.getPreviousRankEntry(currentGemstoneAmount)
+        val previousEntry = LeaderboardManager.getPreviousRankEntry(currentAmount)
         if (previousEntry != null) {
             previousRankUsername = previousEntry.username
             previousRankAmount = previousEntry.amount
-            collectionAbovePreviousRankAmount = currentGemstoneAmount - previousRankAmount
+            collectionAbovePreviousRankAmount = currentAmount - previousRankAmount
             isPreviousWiped = previousEntry.wiped
         } else {
             previousRankUsername = null

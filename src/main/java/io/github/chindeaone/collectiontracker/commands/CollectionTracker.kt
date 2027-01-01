@@ -2,7 +2,9 @@ package io.github.chindeaone.collectiontracker.commands
 
 import io.github.chindeaone.collectiontracker.api.bazaarapi.FetchBazaarPrice
 import io.github.chindeaone.collectiontracker.collections.CollectionsManager
+import io.github.chindeaone.collectiontracker.collections.GemstonesManager
 import io.github.chindeaone.collectiontracker.config.ConfigHelper
+import io.github.chindeaone.collectiontracker.config.multiLeaderboardCollection
 import io.github.chindeaone.collectiontracker.tracker.collection.DataFetcher
 import io.github.chindeaone.collectiontracker.tracker.collection.TrackingHandler
 import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiTrackingHandler
@@ -10,7 +12,6 @@ import io.github.chindeaone.collectiontracker.utils.chat.ChatUtils
 import io.github.chindeaone.collectiontracker.utils.world.IslandTracker
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
-import java.util.concurrent.CompletableFuture
 
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
@@ -26,6 +27,14 @@ object CollectionTracker {
     var trackingTask: ScheduledFuture<*>? = null
 
     var riftTracking = false
+
+    // Individual gemstones and sack-only items don't have a leaderboard
+    val leaderboardCollections: List<String>
+        get() = collectionList.filter { it == "gemstone" || (CollectionsManager.isCollection(it) && !GemstonesManager.checkIfGemstone(it)) }
+
+    // Collection whose leaderboard is shown while multi-tracking
+    val leaderboardCollection: String?
+        get() = leaderboardCollections.let { list -> list.find { it == multiLeaderboardCollection } ?: list.firstOrNull() }
 
     private val logger: Logger = LogManager.getLogger(CollectionTracker::class.java)
 
@@ -156,13 +165,10 @@ object CollectionTracker {
 
             // Fetch bazaar data asynchronously
             FetchBazaarPrice.fetchData(collectionList)
-                    .thenCompose {
-                        if (collectionList.size == 1 && collectionList.contains("gemstone")) {
-                            val collection = "gemstone"
-                            DataFetcher.fetchLeaderboardData(collection)
-                        } else CompletableFuture.completedFuture(null)
+                    .thenRun {
+                        DataFetcher.fetchLeaderboardData(leaderboardCollection ?: "")
+                        MultiTrackingHandler.startMultiTracking()
                     }
-                    .thenRun(MultiTrackingHandler::startMultiTracking)
         } catch (e: Exception) {
             ChatUtils.sendMessage("§cAn error occurred while processing the command.")
             logger.error("[SCT]: Error processing command: ", e)

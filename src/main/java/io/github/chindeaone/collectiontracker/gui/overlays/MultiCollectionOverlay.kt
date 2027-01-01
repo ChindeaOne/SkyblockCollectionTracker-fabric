@@ -5,6 +5,7 @@ import io.github.chindeaone.collectiontracker.collections.CollectionsManager.Col
 import io.github.chindeaone.collectiontracker.collections.GemstonesManager.GemstoneTier
 import io.github.chindeaone.collectiontracker.collections.prices.BazaarPrices.BazaarPriceType
 import io.github.chindeaone.collectiontracker.collections.prices.BazaarPrices.BazaarType
+import io.github.chindeaone.collectiontracker.commands.CollectionTracker
 import io.github.chindeaone.collectiontracker.config.ConfigHelper
 import io.github.chindeaone.collectiontracker.config.ConfigHelper.changeBazaarPrice
 import io.github.chindeaone.collectiontracker.config.ConfigHelper.setBazaar
@@ -19,6 +20,7 @@ import io.github.chindeaone.collectiontracker.config.core.Position
 import io.github.chindeaone.collectiontracker.config.gemstoneTier
 import io.github.chindeaone.collectiontracker.config.multiOverlayPosition
 import io.github.chindeaone.collectiontracker.config.trackingOptions
+import io.github.chindeaone.collectiontracker.tracker.collection.DataFetcher
 import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiTrackingHandler
 import io.github.chindeaone.collectiontracker.tracker.collection.multi_tracking.MultiTrackingRates
 import io.github.chindeaone.collectiontracker.utils.MinecraftUtils
@@ -117,6 +119,7 @@ class MultiCollectionOverlay : AbstractOverlay() {
             line.contains("Collection Tier") -> cycleCollectionTier()
             line.contains("Gemstone Tier") -> cycleCollectionGemstoneTier()
             line.contains("Stats") -> cycleStats()
+            line.contains("Leaderboard") -> cycleLeaderboard()
             line.contains("Price Source") -> setBazaar(!bazaarConfig.useBazaar)
             line.contains(gemstoneTier.toString()) -> cycleGemstoneTier()
             line.contains("Price Tier") -> changeEnchantedType()
@@ -157,6 +160,13 @@ class MultiCollectionOverlay : AbstractOverlay() {
         val currentStat = trackingOptions
         val nextIndex = (currentStat.ordinal + 1) % options.size
         ConfigHelper.setMultiTrackingOption(options[nextIndex])
+    }
+
+    private fun cycleLeaderboard() {
+        val collections = CollectionTracker.leaderboardCollections
+        val next = collections[(collections.indexOf(CollectionTracker.leaderboardCollection) + 1) % collections.size]
+        ConfigHelper.setMultiLeaderboardCollection(next)
+        DataFetcher.fetchLeaderboardData(next)
     }
 
     private fun cycleGemstoneTier() {
