@@ -165,8 +165,10 @@ object CollectionTracker {
 
             // Fetch bazaar data asynchronously
             FetchBazaarPrice.fetchData(collectionList)
-                    .thenCompose { DataFetcher.fetchLeaderboardData(leaderboardCollection ?: "") }
-                    .thenRun(MultiTrackingHandler::startMultiTracking)
+                    .thenRun {
+                        DataFetcher.fetchLeaderboardData(leaderboardCollection ?: "")
+                        MultiTrackingHandler.startMultiTracking()
+                    }
         } catch (e: Exception) {
             ChatUtils.sendMessage("§cAn error occurred while processing the command.")
             logger.error("[SCT]: Error processing command: ", e)
